@@ -1,0 +1,198 @@
+{
+  "employees": [
+    {"employee_id": "GDS-10023", "name_en": "Omar Khalid Al Hashimi", "name_ar": "عمر خالد الهاشمي"},
+    {"employee_id": "GDS-10047", "name_en": "Fatima Saeed Al Mazrouei", "name_ar": "فاطمة سعيد المزروعي"},
+    {"employee_id": "GDS-10058", "name_en": "Daniel Mensah", "name_ar": "دانيال منساه"},
+    {"employee_id": "GDS-10075", "name_en": "Rania Youssef Haddad", "name_ar": "رانيا يوسف حداد"},
+    {"employee_id": "GDS-10091", "name_en": "Ahmed Tariq Al Nuaimi", "name_ar": "أحمد طارق النعيمي"},
+    {"employee_id": "GDS-10112", "name_en": "Priya Nair", "name_ar": "بريا ناير"},
+    {"employee_id": "GDS-10134", "name_en": "Mariam Abdullah Al Ketbi", "name_ar": "مريم عبدالله الكتبي"},
+    {"employee_id": "GDS-10156", "name_en": "Hassan Ali Rahimi", "name_ar": "حسن علي رحيمي"}
+  ],
+  "documents": [
+    {
+      "doc_id": "SL-001",
+      "lang": "en",
+      "doc_type": "sick_leave_certificate",
+      "render": "text",
+      "date_format": "%d/%m/%Y",
+      "fields": {
+        "certificate_no": "AWM-2026-031877",
+        "facility_name": "Al Waha Medical Centre",
+        "facility_license": "DHA-F-0047812",
+        "patient_name": "Omar Khalid Al Hashimi",
+        "employee_id": "GDS-10023",
+        "issue_date": "2026-03-02",
+        "start_date": "2026-03-02",
+        "end_date": "2026-03-04",
+        "days": 3,
+        "remarks": "Acute upper respiratory tract infection. Advised rest at home.",
+        "doctor_name": "Dr. Sameer Joshi"
+      },
+      "expected": {"valid": true, "errors": []}
+    },
+    {
+      "doc_id": "SL-002",
+      "lang": "ar",
+      "doc_type": "sick_leave_certificate",
+      "render": "text",
+      "digits": "arabic_indic",
+      "fields": {
+        "certificate_no": "RSH-2026-11402",
+        "facility_name": "مستشفى الريم التخصصي",
+        "facility_license": "DOH-MF-2231",
+        "patient_name": "فاطمة سعيد المزروعي",
+        "employee_id": "GDS-10047",
+        "issue_date": "2026-04-13",
+        "start_date": "2026-04-13",
+        "end_date": "2026-04-15",
+        "days": 3,
+        "remarks": "التهاب في المعدة والأمعاء، يُنصح بالراحة في المنزل.",
+        "doctor_name": "د. ليلى الشامسي"
+      },
+      "expected": {"valid": true, "errors": []}
+    },
+    {
+      "doc_id": "ML-003",
+      "lang": "en",
+      "doc_type": "maternity_leave_certificate",
+      "render": "text",
+      "fields": {
+        "certificate_no": "CFC-MAT-2026-0291",
+        "facility_name": "Corniche Family Clinic",
+        "facility_license": "DOH-MF-1876",
+        "patient_name": "Priya Nair",
+        "employee_id": "GDS-10112",
+        "issue_date": "2026-05-25",
+        "expected_delivery_date": "2026-06-20",
+        "start_date": "2026-06-01",
+        "end_date": "2026-07-30",
+        "days": 60,
+        "remarks": "Pregnancy at 36 weeks, progressing normally. Fit for maternity leave from the date above.",
+        "doctor_name": "Dr. Helen Matthews"
+      },
+      "expected": {"valid": true, "errors": []}
+    },
+    {
+      "doc_id": "SL-004",
+      "lang": "en",
+      "doc_type": "sick_leave_certificate",
+      "render": "text",
+      "fields": {
+        "certificate_no": "AWM-2026-040211",
+        "facility_name": "Al Waha Medical Centre",
+        "facility_license": "DHA-F-0047812",
+        "patient_name": "Ahmed Tariq Al Nuaimi",
+        "employee_id": "GDS-10091",
+        "issue_date": "2026-05-05",
+        "start_date": null,
+        "end_date": "2026-05-06",
+        "days": 2,
+        "remarks": "Migraine. Rest advised.",
+        "doctor_name": "Dr. Sameer Joshi"
+      },
+      "expected": {"valid": false, "errors": ["missing_start_date"]}
+    },
+    {
+      "doc_id": "SL-005",
+      "lang": "ar",
+      "doc_type": "sick_leave_certificate",
+      "render": "text",
+      "fields": {
+        "certificate_no": "RSH-2026-12977",
+        "facility_name": "مستشفى الريم التخصصي",
+        "facility_license": "DOH-MF-2231",
+        "patient_name": "مريم عبدالله الكتبي",
+        "employee_id": "GDS-10134",
+        "issue_date": "2026-05-10",
+        "start_date": "2026-05-10",
+        "end_date": "2026-05-07",
+        "days": 2,
+        "remarks": "التواء في الكاحل الأيسر.",
+        "doctor_name": "د. ليلى الشامسي"
+      },
+      "expected": {"valid": false, "errors": ["end_before_start"]}
+    },
+    {
+      "doc_id": "SL-006",
+      "lang": "en",
+      "doc_type": "sick_leave_certificate",
+      "render": "text",
+      "fields": {
+        "certificate_no": "CFC-2026-07733",
+        "facility_name": "Corniche Family Clinic",
+        "facility_license": "DOH-MF-1876",
+        "patient_name": "Daniel Mensah",
+        "employee_id": "GDS-1O058",
+        "issue_date": "2026-06-15",
+        "start_date": "2026-06-15",
+        "end_date": "2026-06-16",
+        "days": 2,
+        "remarks": "Viral fever.",
+        "doctor_name": "Dr. Helen Matthews"
+      },
+      "expected": {"valid": false, "errors": ["invalid_employee_id_format"]}
+    },
+    {
+      "doc_id": "SL-007",
+      "lang": "en",
+      "doc_type": "sick_leave_certificate",
+      "render": "text",
+      "fields": {
+        "certificate_no": "AWM-2026-052290",
+        "facility_name": "Al Waha Medical Centre",
+        "facility_license": "DHA-F-0047812",
+        "patient_name": "Karim Nasser",
+        "employee_id": "GDS-19871",
+        "issue_date": "2026-07-01",
+        "start_date": "2026-07-01",
+        "end_date": "2026-07-02",
+        "days": 2,
+        "remarks": "Lower back pain. Avoid lifting.",
+        "doctor_name": "Dr. Sameer Joshi"
+      },
+      "expected": {"valid": false, "errors": ["unknown_employee_id"]}
+    },
+    {
+      "doc_id": "SL-008",
+      "lang": "en",
+      "doc_type": "sick_leave_certificate",
+      "render": "scan",
+      "fields": {
+        "certificate_no": "CFC-2026-08810",
+        "facility_name": "Corniche Family Clinic",
+        "facility_license": "DOH-MF-1876",
+        "patient_name": "Rania Youssef Haddad",
+        "employee_id": "GDS-10075",
+        "issue_date": "2026-08-17",
+        "start_date": "2026-08-17",
+        "end_date": "2026-08-19",
+        "days": 3,
+        "remarks": "Acute tonsillitis. Antibiotics prescribed.",
+        "doctor_name": "Dr. Helen Matthews"
+      },
+      "expected": {"valid": true, "errors": []}
+    },
+    {
+      "doc_id": "SL-009",
+      "lang": "ar",
+      "doc_type": "sick_leave_certificate",
+      "render": "text",
+      "digits": "arabic_indic",
+      "fields": {
+        "certificate_no": "RSH-2026-15520",
+        "facility_name": "مستشفى الريم التخصصي",
+        "facility_license": "DOH-MF-2231",
+        "patient_name": "حسن علي رحيمي",
+        "employee_id": "GDS-10156",
+        "issue_date": "2026-09-21",
+        "start_date": "2026-09-21",
+        "end_date": "2026-09-23",
+        "days": 5,
+        "remarks": "نزلة برد حادة.",
+        "doctor_name": "د. يوسف البلوشي"
+      },
+      "expected": {"valid": false, "errors": ["days_mismatch"]}
+    }
+  ]
+}

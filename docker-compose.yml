@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16
+    container_name: ghaf-hr-db
+    environment:
+      POSTGRES_USER: ghaf_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_DB: ghaf_hr
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ghaf_admin -d ghaf_hr"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:

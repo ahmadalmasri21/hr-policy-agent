@@ -1,0 +1,40 @@
+{
+  "_note": "English/Arabic name pairs. Faker can't give matching transliterations, so these are kept by hand. Karim and Nasser are left out on purpose (SL-007 uses 'Karim Nasser' for an employee that must not exist).",
+  "AE": {
+    "male": [["Khalid", "خالد"], ["Saeed", "سعيد"], ["Mohammed", "محمد"], ["Abdulla", "عبدالله"], ["Rashid", "راشد"], ["Hamad", "حمد"], ["Sultan", "سلطان"], ["Majid", "ماجد"], ["Yousef", "يوسف"], ["Hamdan", "حمدان"], ["Faisal", "فيصل"], ["Obaid", "عبيد"], ["Juma", "جمعة"], ["Theyab", "ذياب"]],
+    "female": [["Aisha", "عائشة"], ["Noura", "نورة"], ["Shamma", "شما"], ["Hessa", "حصة"], ["Latifa", "لطيفة"], ["Maitha", "ميثاء"], ["Alia", "علياء"], ["Shaikha", "شيخة"], ["Amna", "آمنة"], ["Reem", "ريم"], ["Moza", "موزة"]],
+    "family": [["Al Suwaidi", "السويدي"], ["Al Falasi", "الفلاسي"], ["Al Mansoori", "المنصوري"], ["Al Dhaheri", "الظاهري"], ["Al Shamsi", "الشامسي"], ["Al Marri", "المري"], ["Al Qubaisi", "القبيسي"], ["Al Zaabi", "الزعابي"], ["Al Kaabi", "الكعبي"], ["Al Muhairi", "المهيري"], ["Al Ameri", "العامري"], ["Al Blooshi", "البلوشي"]],
+    "patronymic": true
+  },
+  "ARAB": {
+    "countries": ["EG", "JO", "LB", "SY"],
+    "male": [["Tamer", "تامر"], ["Mahmoud", "محمود"], ["Ziad", "زياد"], ["Samer", "سامر"], ["Bassel", "باسل"], ["Hani", "هاني"], ["Walid", "وليد"], ["Fadi", "فادي"], ["Mostafa", "مصطفى"], ["Omar", "عمر"], ["Sherif", "شريف"]],
+    "female": [["Lina", "لينا"], ["Dina", "دينا"], ["Nour", "نور"], ["Hala", "هالة"], ["Salma", "سلمى"], ["Yasmin", "ياسمين"], ["Rana", "رنا"], ["Mai", "مي"], ["Ruba", "ربى"]],
+    "family": [["Khoury", "خوري"], ["Mansour", "منصور"], ["Saleh", "صالح"], ["Abdelrahman", "عبدالرحمن"], ["Farouk", "فاروق"], ["Odeh", "عودة"], ["Al Khatib", "الخطيب"], ["Ibrahim", "إبراهيم"], ["Shalabi", "شلبي"], ["Najjar", "نجار"], ["Hamdi", "حمدي"]],
+    "patronymic": true
+  },
+  "IN": {
+    "male": [["Arjun", "أرجون"], ["Rahul", "راهول"], ["Vikram", "فيكرام"], ["Suresh", "سوريش"], ["Anil", "أنيل"], ["Rohan", "روهان"], ["Nikhil", "نيخيل"]],
+    "female": [["Anjali", "أنجالي"], ["Deepa", "ديبا"], ["Kavya", "كافيا"], ["Meera", "ميرا"], ["Sneha", "سنيها"], ["Lakshmi", "لاكشمي"]],
+    "family": [["Sharma", "شارما"], ["Menon", "مينون"], ["Iyer", "آيير"], ["Pillai", "بيلاي"], ["Reddy", "ريدي"], ["Kapoor", "كابور"], ["Thomas", "توماس"], ["Kulkarni", "كولكارني"]],
+    "patronymic": false
+  },
+  "PH": {
+    "male": [["Mark", "مارك"], ["Rodel", "روديل"], ["Jerome", "جيروم"], ["Carlo", "كارلو"], ["Paolo", "باولو"]],
+    "female": [["Maria", "ماريا"], ["Joy", "جوي"], ["Kristine", "كريستين"], ["Angelica", "أنجليكا"], ["Camille", "كاميل"]],
+    "family": [["Santos", "سانتوس"], ["Reyes", "رييس"], ["Cruz", "كروز"], ["Garcia", "غارسيا"], ["Bautista", "باوتيستا"], ["Mendoza", "ميندوزا"]],
+    "patronymic": false
+  },
+  "PK": {
+    "male": [["Imran", "عمران"], ["Bilal", "بلال"], ["Usman", "عثمان"], ["Asad", "أسد"], ["Faraz", "فراز"]],
+    "female": [["Sana", "سناء"], ["Hira", "حرا"], ["Zainab", "زينب"], ["Maryam", "مريم"]],
+    "family": [["Khan", "خان"], ["Qureshi", "قريشي"], ["Siddiqui", "صديقي"], ["Malik", "ملك"], ["Chaudhry", "تشودري"]],
+    "patronymic": false
+  },
+  "GB": {
+    "male": [["James", "جيمس"], ["Oliver", "أوليفر"], ["Tom", "توم"], ["Matthew", "ماثيو"]],
+    "female": [["Emma", "إيما"], ["Sarah", "سارة"], ["Charlotte", "شارلوت"], ["Hannah", "هانا"]],
+    "family": [["Walker", "ووكر"], ["Bennett", "بينيت"], ["Clarke", "كلارك"], ["Hughes", "هيوز"], ["Turner", "تيرنر"]],
+    "patronymic": false
+  }
+}

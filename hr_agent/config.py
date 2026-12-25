@@ -35,6 +35,12 @@ class Settings(BaseSettings):
     agent_database_url: str = "postgresql://ghaf_agent_ro@localhost:5432/ghaf_hr"
     actions_database_url: str = "postgresql://ghaf_actions@localhost:5432/ghaf_hr"
 
+    # Embeddings run on this machine. Changing the model means a new vector size in
+    # db/documents.sql and running the ingest again.
+    embedding_model: str = "google/embeddinggemma-300m"
+    embedding_dim: int = 768
+    model_cache_dir: Path = Path.home() / ".cache" / "fastembed"
+
     # Used by the CLI when --as isn't given. In the real app this comes from login.
     default_employee_id: str | None = None
 

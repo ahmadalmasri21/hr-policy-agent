@@ -1,0 +1,44 @@
+"""Settings, read from environment variables and .env.
+
+Everything else imports `get_settings()` instead of calling os.getenv, so there is
+one place that knows the variable names and their defaults.
+"""
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=ROOT / ".env",
+        env_file_encoding="utf-8",
+        # .env also holds the seed script's variables (POSTGRES_PASSWORD, ...)
+        extra="ignore",
+    )
+
+    # LLM
+    anthropic_api_key: SecretStr | None = None   # None -> SDK falls back to `ant auth login`
+    llm_model: str = "claude-opus-5-5"
+    llm_effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
+    llm_max_tokens: int = 16000
+    llm_max_steps: int = Field(default=8, ge=1, le=20)
+    llm_refusal_fallback: bool = True
+
+    # Database. Questions are answered as ghaf_agent_ro (read-only). ghaf_actions is
+    # only used to save a request or ticket the employee has confirmed.
+    agent_database_url: str = "postgresql://ghaf_agent_ro@localhost:5432/ghaf_hr"
+    actions_database_url: str = "postgresql://ghaf_actions@localhost:5432/ghaf_hr"
+
+    # Used by the CLI when --as isn't given. In the real app this comes from login.
+    default_employee_id: str | None = None
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

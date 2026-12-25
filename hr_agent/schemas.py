@@ -5,6 +5,8 @@ LeaveBalance is what the leave tool returns. LeaveRequest and TicketRequest are
 what the actions agent prepares (and, for leave, what the document agent pre-fills).
 Route is the supervisor's decision, Reply is what comes back to the caller: an
 answer, plus a draft when something is waiting for the employee's yes.
+Chunk is one searchable piece of the law or the handbook, SearchHit is a chunk that
+matched a question.
 """
 
 from datetime import date
@@ -24,6 +26,8 @@ BalanceType = Literal["ANNUAL", "SICK"]   # the only two with yearly balances
 # same values as the CHECK constraints on hr.tickets
 TicketCategory = Literal["payroll", "leave", "documents", "benefits", "visa", "other"]
 TicketPriority = Literal["low", "normal", "high"]
+
+PolicySource = Literal["labour_law", "executive_regulation", "handbook"]
 
 AgentName = Literal["hr_data", "policy", "actions", "other"]
 
@@ -114,3 +118,23 @@ class Reply(BaseModel):
     agent: AgentName
     answer: Answer
     draft: Draft | None = None   # not saved yet
+
+
+class Chunk(BaseModel):
+    source: PolicySource
+    language: Language
+    section: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]   # "29", "4.3", "Appendix A"
+    title: str
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+    part: int = Field(default=1, ge=1)   # long sections are split, parts count from 1
+
+    @property
+    def reference(self) -> str:
+        """How the section is cited, same format as Citation.reference."""
+        if self.source == "handbook":
+            return f"Handbook {self.section}"
+        return f"Art. {self.section}"
+
+
+class SearchHit(Chunk):
+    score: float   # higher is closer

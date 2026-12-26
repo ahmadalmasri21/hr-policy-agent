@@ -24,7 +24,7 @@ CREATE TABLE chunks (
     title      text NOT NULL,              -- empty for the few articles without one
     text       text NOT NULL,
     embedding  vector(768) NOT NULL,       -- same size as embedding_dim in config.py
-    -- word stems for the keyword search, a word in the title counts more than one in the text
+    -- word stems for the keyword search, marked A in the title and B in the text
     keywords   tsvector NOT NULL GENERATED ALWAYS AS (
         CASE language
             WHEN 'ar' THEN setweight(to_tsvector('arabic', title), 'A') || setweight(to_tsvector('arabic', text), 'B')

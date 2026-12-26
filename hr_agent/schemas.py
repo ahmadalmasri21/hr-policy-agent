@@ -52,6 +52,10 @@ class Answer(BaseModel):
     def cites_law(self) -> bool:
         return any(c.source in ("labour_law", "executive_regulation") for c in self.citations)
 
+    def citing_only(self, *sources: str) -> "Answer":
+        """Without citations of sources the agent has no way to read."""
+        return self.model_copy(update={"citations": [c for c in self.citations if c.source in sources]})
+
 
 class Route(BaseModel):
     agent: AgentName = Field(description="Which specialist should handle the message")

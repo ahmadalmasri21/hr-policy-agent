@@ -67,6 +67,13 @@ def test_drafts_are_not_shared_between_questions():
     assert first.draft is not None and second.draft is None
 
 
+def test_drops_a_law_it_never_read():
+    cited = [{"source": "labour_law", "reference": "Art. 31"}, {"source": "handbook", "reference": "Handbook 4.1.2"}]
+    llm, _ = make_llm([final(answer="Here is the draft.", language="en", citations=cited)])
+    result = actions_agent.run(Question(text="Some leave please", employee_id="GDS-10023"), llm)
+    assert [c.source for c in result.answer.citations] == ["handbook"]
+
+
 def test_has_no_tool_that_saves():
     _, client = ask()
     names = {t["name"] for t in client.calls[0]["tools"]}

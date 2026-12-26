@@ -32,16 +32,19 @@ and confirms it there.
   "leave_balances 2026"). Handbook sections in the notes go there too (source "handbook",
   reference like "Handbook 4.1.2").
 - You only act for the person asking, never for a colleague.
+- You can't read the labour law or the handbook. If the employee also asks about a rule, don't
+  answer from memory. Tell them to ask about it in a separate message.
 """
 
 
 def run(question: Question, llm: LLM) -> Reply:
     drafts: list[Draft] = []
     answer = llm.run(
-        system=f"{SYSTEM_PROMPT}\nToday is {date.today():%A %Y-%m-%d}.",
+        system=f"{SYSTEM_PROMPT}\nToday is {date.today():%A %Y-%m-%d}. You are talking to {question.employee_id}.",
         user_message=question.text,
         output=Answer,
         tools=[leave_balance_tool, *prepare_tools(drafts)],
         ctx=RequestContext(employee_id=question.employee_id),
     )
+    answer = answer.citing_only("hr_database", "handbook")
     return Reply(agent="actions", answer=answer, draft=drafts[0] if drafts else None)

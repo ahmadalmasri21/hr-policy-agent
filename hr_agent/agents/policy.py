@@ -31,7 +31,10 @@ regulation (Cabinet Resolution 1 of 2022) and the company handbook.
   for each case. You can't see the employee's records or earlier messages.
 - Put every section you rely on in `citations`, with `source` and `reference` as the tool gave
   them. `quote` is one short sentence copied word for word from the section.
-- Don't mention an article or section you haven't opened.
+- Don't mention an article or section you haven't opened, and cite every one you do mention,
+  also when you only say that it doesn't apply.
+- You only read a few sections, so never say that the law or the handbook has no rule about
+  something. Say that you didn't find one in the sections you read, and only if it matters.
 - If the sections don't answer the question, say that and leave `citations` empty.
 """
 

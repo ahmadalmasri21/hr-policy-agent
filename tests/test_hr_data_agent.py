@@ -45,6 +45,18 @@ def test_cannot_ask_for_someone_else():
     assert "available" not in tool_result(client)["content"]
 
 
+def test_drops_a_law_it_never_read():
+    law = {"source": "labour_law", "reference": "Art. 31", "quote": None}
+    llm, _ = make_llm([final(**ANSWER | {"citations": [*ANSWER["citations"], law]})])
+    result = hr_data.run(Question(text="Sick days left?", employee_id="GDS-10023"), llm)
+    assert [c.source for c in result.answer.citations] == ["hr_database"]
+
+
+def test_knows_who_is_asking():
+    _, client = ask({"year": 2026})
+    assert "You are talking to GDS-10023." in client.calls[0]["system"]
+
+
 def test_only_sees_the_balance_tool():
     _, client = ask({"year": 2026})
     assert [t["name"] for t in client.calls[0]["tools"]] == ["get_my_leave_balance"]

@@ -99,6 +99,13 @@ def test_question_without_useful_words(table):
     assert sections(retrieve.search("what is the?")) == ["1.1"]
 
 
+def test_get_section(table):
+    table(row("29", 0.1, "First part.", source="labour_law"), row("29", 0.1, "Second part.", source="labour_law", part=2))
+    assert retrieve.get_section("labour_law", "29", "en").text == "First part.\nSecond part."
+    assert retrieve.get_section("labour_law", "29", "ar") is None
+    assert retrieve.get_section("handbook", "29", "en") is None
+
+
 @pytest.mark.model
 @pytest.mark.parametrize("question, source, reference", [
     ("Can I move unused vacation days to next year?", "handbook", "Handbook 4.2"),

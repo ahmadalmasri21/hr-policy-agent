@@ -12,7 +12,7 @@ import re
 from hr_agent.db.connection import documents_session
 from hr_agent.rag.embed import embed_question
 from hr_agent.rag.load import normalize
-from hr_agent.schemas import Language, PolicySource, SearchHit
+from hr_agent.schemas import Chunk, Language, PolicySource, SearchHit
 
 # Tried on 36 questions in both languages. 0.1 to 0.3 all do about as well, 1 is clearly worse.
 KEYWORD_WEIGHT = 0.2
@@ -51,6 +51,13 @@ GROUP BY source, language, section, title, best.score
 ORDER BY best.score DESC
 """
 
+SECTION = """
+SELECT source, language, section, title, string_agg(text, E'\\n' ORDER BY part) AS text
+FROM chunks
+WHERE source = %s AND section = %s AND language = %s
+GROUP BY source, language, section, title
+"""
+
 
 def search(question: str, source: PolicySource | None = None, limit: int = 5) -> list[SearchHit]:
     """Whole sections, best first, in the language of the question."""
@@ -67,3 +74,11 @@ def search(question: str, source: PolicySource | None = None, limit: int = 5) ->
             "limit": limit,
         })
         return [SearchHit(**row) for row in cur]
+
+
+def get_section(source: PolicySource, section: str, language: Language) -> Chunk | None:
+    """One section by its number. search() can't do this, the numbers aren't in the text."""
+    with documents_session() as cur:
+        cur.execute(SECTION, (source, section, language))
+        row = cur.fetchone()
+    return Chunk(**row) if row else None

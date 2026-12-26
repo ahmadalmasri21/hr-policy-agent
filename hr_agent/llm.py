@@ -52,6 +52,7 @@ class LLM:
             key = self.settings.anthropic_api_key
             client = anthropic.Anthropic(api_key=key.get_secret_value()) if key else anthropic.Anthropic()
         self.client = client
+        self.input_tokens = self.output_tokens = 0   # over all calls so far
 
     def _create(self, **kwargs):
         s = self.settings
@@ -59,12 +60,16 @@ class LLM:
         if s.llm_refusal_fallback:
             # if the model declines (safety classifier), the API retries on a fallback model
             extra = {"betas": [FALLBACK_BETA], "fallbacks": "default"}
-        return self.client.beta.messages.create(
+        response = self.client.beta.messages.create(
             model=s.llm_model,
             max_tokens=s.llm_max_tokens,
             **extra,
             **kwargs,
         )
+        if response.usage:
+            self.input_tokens += response.usage.input_tokens
+            self.output_tokens += response.usage.output_tokens
+        return response
 
     def run(
         self,

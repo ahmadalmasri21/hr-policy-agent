@@ -237,7 +237,10 @@ def draw_scan_pdf(path, doc, font, font_bold, seed=7):
     doctor, sig = footer_text(doc)
     put(margin, y + 60, doctor, f_reg)
     put(pw - margin, y + 60, sig, f_reg, anchor_right=True)
+    # an empty circle isn't a stamp, so it carries the licence number as in the other PDFs
     d.ellipse([pw - margin - 200, y + 130, pw - margin - 40, y + 290], outline=90, width=4)
+    d.text((pw - margin - 120, y + 210), doc["fields"]["facility_license"],
+           font=ImageFont.truetype(font, 17), fill=90, anchor="mm")
 
     # speckle + blur + skew so it looks like it went through a scanner
     px = img.load()

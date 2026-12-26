@@ -23,6 +23,7 @@ def tool_names(call):
 
 @pytest.mark.parametrize("agent, tools", [
     ("hr_data", {"get_my_leave_balance"}),
+    ("policy", {"search_policy", "read_section"}),
     ("actions", {"get_my_leave_balance", "prepare_leave_request", "prepare_ticket"}),
 ])
 def test_passes_the_question_to_the_chosen_agent(agent, tools):
@@ -32,18 +33,6 @@ def test_passes_the_question_to_the_chosen_agent(agent, tools):
     assert tool_names(routing_call) == set()
     assert tool_names(agent_call) == tools
     assert agent_call["messages"][0]["content"] == "some question"
-
-
-@pytest.mark.parametrize("text, language", [
-    ("What is the notice period?", "en"),
-    ("ما هي مدة الإشعار؟", "ar"),
-])
-def test_policy_says_not_yet_without_calling_the_model(text, language):
-    result, client = handle(text, routed("policy", language))
-    assert result.agent == "policy"
-    assert result.answer.language == language
-    assert result.answer.citations == []
-    assert len(client.calls) == 1   # only the routing call
 
 
 def test_other_gets_a_fixed_reply():

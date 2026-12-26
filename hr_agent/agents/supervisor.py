@@ -37,8 +37,10 @@ AGENTS = {
 }
 
 OTHER = {
-    "en": "I can help with your leave balance, leave requests and HR tickets. What do you need?",
-    "ar": "يمكنني مساعدتك في رصيد إجازاتك وطلبات الإجازة وتذاكر الموارد البشرية. كيف أساعدك؟",
+    "en": "I can help with leave balances, leave requests, HR tickets, and questions about the handbook "
+          "or the labour law. What do you need?",
+    "ar": "يمكنني مساعدتك في رصيد إجازاتك وطلبات الإجازة وتذاكر الموارد البشرية، والإجابة عن أسئلتك "
+          "حول دليل الموظف وقانون العمل. كيف أساعدك؟",
 }
 
 

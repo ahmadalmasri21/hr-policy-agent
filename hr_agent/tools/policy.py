@@ -33,7 +33,7 @@ class ReadSectionArgs(BaseModel):
     language: Language = Field(description="Language of the employee's question")
 
 
-def _section_number(source: PolicySource, text: str) -> str:
+def section_number(source: PolicySource, text: str) -> str:
     """The model may write "Art. 29 (3)" for article 29, or 4.3.1 for a part of section 4.3."""
     pattern = r"Appendix [AB]|\d+\.\d+" if source == "handbook" else r"\d+"
     match = re.search(pattern, text)
@@ -54,7 +54,7 @@ def policy_tools(found: list[Chunk]) -> list[Tool]:
         return [_for_model(h) for h in hits]
 
     def read_section(ctx: RequestContext, args: ReadSectionArgs) -> dict:
-        number = _section_number(args.source, args.section)
+        number = section_number(args.source, args.section)
         section = get_section(args.source, number, args.language)
         if section is None:
             return {"found": False, "problem": f"There is no section {number} in {args.source}."}

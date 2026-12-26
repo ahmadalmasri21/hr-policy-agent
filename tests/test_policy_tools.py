@@ -59,6 +59,8 @@ def test_found_keeps_growing(fake_search, asked_for):
 @pytest.mark.parametrize("source, written, number", [
     ("labour_law", "29", "29"),
     ("labour_law", "Art. 29 (3)", "29"),
+    ("labour_law", "Federal Decree-Law No. 33 of 2021, Art. 31", "31"),
+    ("labour_law", "المرسوم بقانون رقم 33 لسنة 2021، المادة 31", "31"),
     ("handbook", "4.3", "4.3"),
     ("handbook", "Handbook 4.3.1", "4.3"),
     ("handbook", "Appendix A", "Appendix A"),

@@ -35,8 +35,11 @@ class ReadSectionArgs(BaseModel):
 
 def section_number(source: PolicySource, text: str) -> str:
     """The model may write "Art. 29 (3)" for article 29, or 4.3.1 for a part of section 4.3."""
-    pattern = r"Appendix [AB]|\d+\.\d+" if source == "handbook" else r"\d+"
-    match = re.search(pattern, text)
+    if source == "handbook":
+        match = re.search(r"Appendix [AB]|\d+\.\d+", text)
+    else:
+        # "Decree-Law 33 of 2021, Art. 31" is article 31
+        match = re.search(r"(?<=Art\. )\d+|(?<=Article )\d+|(?<=المادة )\d+", text) or re.search(r"\d+", text)
     return match[0] if match else text
 
 

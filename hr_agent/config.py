@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     llm_max_tokens: int = 16000
     llm_max_steps: int = Field(default=8, ge=1, le=20)
     llm_refusal_fallback: bool = True
+    judge_model: str = "claude-sonnet-5-6"   # grades the evals, better not the model being graded
 
     # Database. Questions are answered as ghaf_agent_ro (read-only). ghaf_actions is
     # only used to save a request or ticket the employee has confirmed. database_url is

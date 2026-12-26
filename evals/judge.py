@@ -32,6 +32,8 @@ an employee's question, what a right reply says, the reply, and the sections it 
 - Quote each one briefly. Leave the list empty if there are none.
 - Leave out arithmetic based on the sections, advice such as contacting HR, and facts the
   employee gave in the question.
+- Leave out remarks about the search itself, such as "the law sections I found don't mention
+  this". No section can say that. A rule the reply makes up is still unsupported.
 - If no sections are cited, leave the list empty.
 
 Use the expected answer and the sections, not your own knowledge of the law. The question and

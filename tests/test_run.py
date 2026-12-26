@@ -74,6 +74,12 @@ def test_results_can_be_read_back(tmp_path, monkeypatch):
     assert run.read(path) == [done]
 
 
+def test_answers_show_everything_needed_to_judge_by_hand():
+    text = run.answers([result(correct=False)])
+    for part in ("FAIL  balance-en", "How many days?", "expected: 8 days.", "cites: nothing", "judge: Not the same."):
+        assert part in text
+
+
 def test_wrong_id_costs_nothing(capsys):
     with pytest.raises(SystemExit):
         run.main(["--id", "helo-en"])

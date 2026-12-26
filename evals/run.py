@@ -4,7 +4,7 @@
     python -m evals.run --kind conflict access
     python -m evals.run --id new-baby-ar
     python -m evals.run --name baseline           # all of them
-    python -m evals.run --show evals/results/....jsonl
+    python -m evals.run --show evals/results/....jsonl --answers
 
 This calls the paid API. Nothing is written to the HR database, drafts are never saved.
 """
@@ -139,6 +139,21 @@ def summary(results: list[Result]) -> str:
     return "\n".join(lines)
 
 
+def answers(results: list[Result]) -> str:
+    """Every reply next to the expected one, for reading by hand."""
+    blocks = []
+    for r in sorted(results, key=lambda r: r.case.id):
+        lines = [f"\n{'=' * 80}\n{_status(r)}  {r.case.id}", f"question: {r.case.question}",
+                 f"expected: {r.case.expected.strip()}"]
+        if r.reply:
+            cites = ", ".join(c.reference for c in r.reply.answer.citations) or "nothing"
+            lines += [f"\n{r.reply.answer.answer}\n", f"cites: {cites}"]
+        if r.verdict:
+            lines.append(f"judge: {r.verdict.reason}")
+        blocks.append("\n".join(lines + r.problems))
+    return "\n".join(blocks)
+
+
 def _status(result: Result) -> str:
     return "ERROR" if result.error else "ok" if result.passed else "FAIL"
 
@@ -151,10 +166,12 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--name", default="run", help="goes into the file name, e.g. baseline")
     ap.add_argument("--workers", type=int, default=2, help="questions asked at the same time")
     ap.add_argument("--show", type=Path, help="print a saved run again, without calling the API")
+    ap.add_argument("--answers", action="store_true", help="with --show: every reply in full")
     args = ap.parse_args(argv)
 
     if args.show:
-        print(summary(read(args.show)))
+        saved = read(args.show)
+        print(answers(saved) if args.answers else summary(saved))
         return
 
     cases = load_cases()

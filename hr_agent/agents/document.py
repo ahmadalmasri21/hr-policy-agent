@@ -41,8 +41,7 @@ def run(pdf: bytes, employee_id: str, language: Language, llm: LLM) -> Reply:
         return _reply(UNREADABLE[language][reason], language)
 
     ctx = RequestContext(employee_id)
-    cert = llm.run(system=SYSTEM_PROMPT, user_message="Read this certificate.",
-                   output=Certificate, tools=[], ctx=ctx, pdf=pdf)
+    cert = read_fields(pdf, ctx, llm)
     problems = check_certificate(ctx, cert)
     log.info("certificate %s problems=%s", cert.certificate_no, problems)
 
@@ -71,6 +70,11 @@ def run(pdf: bytes, employee_id: str, language: Language, llm: LLM) -> Reply:
         answer += f"\n\n{text['late']}"
         rules.append("Handbook 4.3.3")
     return _reply(answer, language, rules, draft)
+
+
+def read_fields(pdf: bytes, ctx: RequestContext, llm: LLM) -> Certificate:
+    return llm.run(system=SYSTEM_PROMPT, user_message="Read this certificate.",
+                   output=Certificate, tools=[], ctx=ctx, pdf=pdf)
 
 
 def _unreadable(pdf: bytes) -> str | None:

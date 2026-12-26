@@ -4,7 +4,7 @@ Reads data/raw/samples/records.json, writes the PDFs to data/raw/samples/pdfs/
 and a ground_truth.json next to them.
 
     python scripts/make_sample_pdfs.py
-    python scripts/make_sample_pdfs.py --font /usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf
+    python scripts/make_sample_pdfs.py --font /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
 """
 
 import argparse
@@ -28,12 +28,11 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_RECORDS = ROOT / "data/raw/samples/records.json"
 DEFAULT_OUT = ROOT / "data/raw/samples/pdfs"
 
-FONT_CANDIDATES = [
-    ("/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
-     "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf"),
-    ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
-]
+# One font draws the whole page, so it needs Latin as well as Arabic. Noto Naskh Arabic
+# has no Latin letters, dashes or slashes and leaves them out without an error.
+DEFAULT_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+DEFAULT_FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+MUST_DRAW = "AZaz09-/:.٠٩" + arabic_reshaper.reshape("شهادة إجازة")
 
 AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
@@ -61,12 +60,17 @@ DATE_FIELDS = {"issue_date", "start_date", "end_date", "expected_delivery_date"}
 
 
 def find_font(regular=None, bold=None):
-    if regular:
-        return regular, bold or regular
-    for reg, bld in FONT_CANDIDATES:
-        if Path(reg).exists():
-            return reg, bld if Path(bld).exists() else reg
-    raise SystemExit("No Arabic-capable font found. Install fonts-noto-core or pass --font.")
+    if not regular:
+        regular, bold = DEFAULT_FONT, bold or DEFAULT_FONT_BOLD
+    bold = bold or regular
+    for path in (regular, bold):
+        if not Path(path).exists():
+            raise SystemExit(f"{path} not found. Install fonts-dejavu-core or pass --font.")
+        glyphs = TTFont("check", path).face.charToGlyph
+        missing = [ch for ch in MUST_DRAW if ord(ch) not in glyphs]
+        if missing:
+            raise SystemExit(f"{path} can't draw: {' '.join(missing)}")
+    return regular, bold
 
 
 def shape(text, lang):

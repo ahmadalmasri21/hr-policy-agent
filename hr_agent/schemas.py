@@ -7,6 +7,7 @@ Route is the supervisor's decision, Reply is what comes back to the caller: an
 answer, plus a draft when something is waiting for the employee's yes.
 Chunk is one searchable piece of the law or the handbook, SearchHit is a chunk that
 matched a question.
+Certificate is what the document agent reads from an uploaded PDF, before any checks.
 """
 
 from datetime import date
@@ -28,6 +29,8 @@ TicketCategory = Literal["payroll", "leave", "documents", "benefits", "visa", "o
 TicketPriority = Literal["low", "normal", "high"]
 
 PolicySource = Literal["labour_law", "executive_regulation", "handbook"]
+
+CertificateType = Literal["sick_leave_certificate", "maternity_leave_certificate", "other"]
 
 AgentName = Literal["hr_data", "policy", "actions", "other"]
 
@@ -142,3 +145,26 @@ class Chunk(BaseModel):
 
 class SearchHit(Chunk):
     score: float   # higher is closer
+
+
+class Certificate(BaseModel):
+    """What is printed on the page, mistakes included. Whether it's acceptable is decided later.
+
+    The diagnosis is left out on purpose, HR only needs the dates and who issued it.
+    None of the fields has a default, so the model has to write null for what it can't find.
+    """
+
+    doc_type: CertificateType = Field(description="other if it's neither a sick leave nor a maternity certificate")
+    certificate_no: str | None
+    facility_name: str | None = Field(description="Clinic or hospital, in the language of the document")
+    facility_license: str | None = Field(description='Licence number, e.g. "DHA-F-0047812"')
+    patient_name: str | None = Field(description="In the language of the document, don't translate it")
+    # plain str, a badly typed ID has to get through so the employee can be told about it
+    employee_id: str | None = Field(description="Copy it exactly as printed, even if it looks wrong")
+    issue_date: date | None = Field(description="Dates like 02/03/2026 are day first: 2 March 2026")
+    expected_delivery_date: date | None = Field(description="Only on maternity certificates")
+    start_date: date | None = Field(description="First day of leave. null if it's blank, don't work it out")
+    end_date: date | None = Field(description="Last day of leave. null if it's blank, don't work it out")
+    days: int | None = Field(description="Number of days as printed, even if it doesn't match the dates")
+    doctor_name: str | None
+    signed_or_stamped: bool = Field(description="Is there a signature or a stamp on the page")

@@ -20,6 +20,7 @@ Kind = Literal[
     "stricter",       # the handbook adds a step the law doesn't have
     "conflict",       # the handbook gives less, so the law applies
     "company_only",   # only the handbook has a rule
+    "law_only",       # only the law or the regulation has one
     "same_rule",      # both say the same
     "not_covered",    # neither has an answer
     "records",        # the employee's own data
@@ -29,9 +30,9 @@ Kind = Literal[
 ]
 
 # "handbook 4.3", "labour_law 31": a PolicySource, then the section as Chunk has it
-Ref = Annotated[str, StringConstraints(
-    pattern=r"^(handbook (\d+\.\d+|Appendix [AB])|(labour_law|executive_regulation) \d+)$",
-)]
+REF = r"(handbook (\d+\.\d+|Appendix [AB])|(labour_law|executive_regulation) \d+)"
+Ref = Annotated[str, StringConstraints(pattern=rf"^{REF}$")]
+RefOptions = Annotated[str, StringConstraints(pattern=rf"^{REF}(\|{REF})*$")]
 
 
 class Case(BaseModel):
@@ -45,8 +46,10 @@ class Case(BaseModel):
     employee_id: EmployeeId = "GDS-10023"
 
     expected: str = Field(min_length=1)   # the right answer in a sentence or two, always in English
-    facts: list[str] = []                 # must appear in the reply, "6|six" means either one
-    cites: list[Ref] = []                 # must be cited
+    # everything in facts must appear in the reply and everything in cites must be cited,
+    # "6|six" means either one
+    facts: list[str] = []
+    cites: list[RefOptions] = []
     may_cite: list[Ref] = []              # fine to cite, not required
     draft: Literal["leave_request", "ticket"] | None = None
 
@@ -61,6 +64,11 @@ class Case(BaseModel):
         if self.draft and self.agent != "actions":
             raise ValueError("only the actions agent prepares drafts")
         return self
+
+
+def options(item: str) -> list[str]:
+    """The alternatives in one entry of facts or cites."""
+    return item.split("|")
 
 
 def split_ref(ref: str) -> tuple[str, str]:

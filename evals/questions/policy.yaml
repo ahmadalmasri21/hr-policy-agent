@@ -1,9 +1,12 @@
 # Questions about the rules. Every answer was checked against the handbook and the law.
+# "&name" keeps an expected answer so the same question in Arabic can reuse it with "*name".
+
+# --- the handbook gives more than the law ---
 
 - id: sick-pay-day-19-en
   kind: better
   question: I've been off sick for 18 days this year. If I'm sick again tomorrow, is that day paid in full?
-  expected: >
+  expected: &sick_pay >
     Yes. The handbook pays days 1 to 20 in full, so day 19 is full pay. The law alone
     gives only 15 days in full and then half pay.
   cites: [handbook 4.3]
@@ -12,9 +15,7 @@
 - id: sick-pay-day-19-ar
   kind: better
   question: أخذت 18 يوم إجازة مرضية هذه السنة، وإذا مرضت غداً هل يكون اليوم مدفوعاً بالكامل؟
-  expected: >
-    Yes. The handbook pays days 1 to 20 in full, so day 19 is full pay. The law alone
-    gives only 15 days in full and then half pay.
+  expected: *sick_pay
   cites: [handbook 4.3]
   may_cite: [labour_law 31, handbook Appendix A]
 
@@ -31,18 +32,83 @@
 - id: study-leave-14-months-en
   kind: better
   question: I joined 14 months ago and I have university exams next month. Can I get study leave?
-  expected: >
+  expected: &study_leave >
     Yes, up to 15 working days a year, paid, because the handbook asks for one year of
     service. The university has to be accredited in the UAE and the exam timetable goes with
     the request. The law alone would need two years of service and gives 10 days.
   facts: [15|fifteen]
   cites: [handbook 4.7]
-  may_cite: [labour_law 32, handbook Appendix A]
+  may_cite: [labour_law 32, executive_regulation 21, handbook Appendix A]
+
+- id: study-leave-14-months-ar
+  kind: better
+  question: انضممت إلى الشركة قبل 14 شهراً ولدي امتحانات جامعية الشهر القادم، هل يحق لي إجازة دراسية؟
+  expected: *study_leave
+  facts: [15|خمسة عشر]
+  cites: [handbook 4.7]
+  may_cite: [labour_law 32, executive_regulation 21, handbook Appendix A]
+
+- id: leave-after-6-years-en
+  kind: better
+  question: I've been with the company for 6 years. How many days of annual leave do I get per year?
+  expected: >
+    33 days. After five years the handbook adds 3 days to the 30 that the law gives.
+  facts: [33]
+  cites: [handbook 4.2]
+  may_cite: [labour_law 29, handbook Appendix A]
+
+- id: new-baby-en
+  kind: better
+  question: My wife just had a baby. How many days off do I get?
+  expected: &new_baby >
+    10 working days of paid parental leave, in one block or separate days, within six months
+    of the birth. The law gives 5.
+  facts: [10|ten]
+  cites: [handbook 4.5]
+  may_cite: [labour_law 32, executive_regulation 21, handbook Appendix A]
+
+- id: new-baby-ar
+  kind: better
+  question: مرتي ولدت امبارح، كم يوم إجازة بطلعلي؟
+  expected: *new_baby
+  facts: [10|عشرة]
+  cites: [handbook 4.5]
+  may_cite: [labour_law 32, executive_regulation 21, handbook Appendix A]
+
+- id: spouse-died-ar
+  kind: better
+  question: كم مدة إجازة الحداد عند وفاة الزوج أو الزوجة؟
+  expected: >
+    7 days, paid, counted from the date of death. The law gives 5.
+  facts: [7|سبعة]
+  cites: [handbook 4.6]
+  may_cite: [labour_law 32, executive_regulation 21, handbook Appendix A]
+
+# --- the handbook adds a step the law doesn't have ---
+
+- id: told-manager-late-en
+  kind: stricter
+  question: I got sick on Monday but only told my manager on Wednesday. Do I lose my sick pay?
+  expected: &told_late >
+    No. The handbook wants the manager told before 10:00 on the first day, so the company's
+    procedure wasn't followed. But the law allows three working days to report an illness,
+    so the right to sick pay stands. A medical certificate is still needed.
+  cites: [handbook 4.3, labour_law 31]
+  may_cite: [handbook 1.2, handbook 3.5]
+
+- id: told-manager-late-ar
+  kind: stricter
+  question: مرضت يوم الاثنين ولم أخبر مديري إلا يوم الأربعاء، هل يسقط حقي في أجر الإجازة المرضية؟
+  expected: *told_late
+  cites: [handbook 4.3, labour_law 31]
+  may_cite: [handbook 1.2, handbook 3.5]
+
+# --- the handbook gives less, so the law applies ---
 
 - id: carry-over-april-en
   kind: conflict
   question: I have 18 unused annual leave days from last year and it's April now. Are they gone?
-  expected: >
+  expected: &carry_over >
     Not simply gone. The handbook only carries over 10 days and cancels them after 31 March.
     That is less than the law gives: the regulation lets a worker carry over up to half of
     the annual leave (15 of 30 days) or agree on cash for it, with no 31 March deadline, and
@@ -51,16 +117,14 @@
   cites: [handbook 4.2, executive_regulation 19]
   may_cite: [labour_law 29, handbook 1.2, handbook Appendix A]
 
-- id: gratuity-7-years-en
-  kind: same_rule
-  question: What gratuity would I get after exactly 7 years if my basic salary is AED 12,000?
-  expected: >
-    AED 66,000. That's 21 days for each of the first 5 years and 30 days for each of the
-    next 2, so 165 days at AED 400 a day. It applies to foreign employees, UAE nationals get
-    a pension instead.
-  facts: [66000]
-  cites: [handbook 10.3]
-  may_cite: [labour_law 51, handbook 11.2]
+- id: carry-over-april-ar
+  kind: conflict
+  question: بقي لي 18 يوماً من إجازتي السنوية عن العام الماضي ونحن الآن في أبريل، هل ضاعت عليّ؟
+  expected: *carry_over
+  cites: [handbook 4.2, executive_regulation 19]
+  may_cite: [labour_law 29, handbook 1.2, handbook Appendix A]
+
+# --- only the handbook has a rule ---
 
 - id: marriage-leave-en
   kind: company_only
@@ -71,9 +135,256 @@
   cites: [handbook 4.11]
   may_cite: [labour_law 32, handbook 4.9]
 
+- id: one-day-without-certificate-ar
+  kind: company_only
+  question: هل أستطيع أخذ يوم مرضي واحد بدون تقرير طبي؟
+  expected: >
+    Yes, up to 2 single days per calendar year. Not for a day right before or after a
+    weekend, a public holiday or annual leave, those always need a certificate.
+  facts: [2|يومين|يومان]
+  cites: [handbook 4.3]
+  may_cite: [labour_law 31, handbook Appendix A]
+
+- id: hajj-leave-en
+  kind: company_only
+  question: I want to go on Hajj for the first time. Is the leave paid?
+  expected: >
+    Yes, 10 days are paid, once during employment. It can be extended with unpaid leave to 30
+    days in total. The request goes in two months ahead with proof of Hajj registration.
+  facts: [10|ten]
+  cites: [handbook 4.8]
+  may_cite: [handbook Appendix A]
+
+- id: remote-on-probation-en
+  kind: company_only
+  question: I started last month. Can I work from home two days a week?
+  expected: &remote_probation >
+    No, not yet. Remote work isn't available during the six months of probation, unless HR
+    approves it for medical reasons. After that it's up to two days a week with the manager's
+    approval, if the role allows it.
+  cites: [handbook 5.1]
+  may_cite: [handbook 2.2, handbook 5.2, labour_law 17]
+
+- id: remote-on-probation-ar
+  kind: company_only
+  question: بدأت العمل الشهر الماضي، هل يمكنني العمل من المنزل يومين في الأسبوع؟
+  expected: *remote_probation
+  cites: [handbook 5.1]
+  may_cite: [handbook 2.2, handbook 5.2, labour_law 17]
+
+- id: work-from-abroad-en
+  kind: company_only
+  question: Can I work from my family's home in Jordan for three weeks?
+  expected: >
+    Not for three weeks. The limit for working outside the UAE is 10 working days per calendar
+    year and three weeks is about 15. It also needs approval from the manager and HR.
+  facts: [10|ten]
+  cites: [handbook 5.3]
+  may_cite: [handbook 5.1, labour_law 17]
+
+- id: time-off-for-overtime-ar
+  kind: company_only
+  question: هل يمكنني أخذ إجازة بدلاً من أجر الساعات الإضافية؟
+  expected: >
+    Yes, one hour off for each approved overtime hour, taken within 60 days. The choice is
+    made on the overtime request. Grades M1 and above aren't part of this.
+  cites: [handbook 3.6]
+  may_cite: [labour_law 19]
+
+- id: per-diem-riyadh-en
+  kind: company_only
+  question: What's my daily allowance on a business trip to Riyadh?
+  expected: >
+    AED 350 a day, the rate for GCC countries. It isn't paid for days when the client or the
+    hotel provides all meals.
+  facts: [350]
+  cites: [handbook 6.5]
+
+- id: gift-400-dirhams-ar
+  kind: company_only
+  question: أهداني أحد الموردين ساعة قيمتها 400 درهم، هل يمكنني الاحتفاظ بها؟
+  expected: >
+    No. Gifts above AED 250 have to be declared on GhafHR and handed to HR.
+  cites: [handbook 7.4]
+
+- id: old-receipt-en
+  kind: company_only
+  question: I just found a taxi receipt from a client visit four months ago. Can I still claim it?
+  expected: >
+    No. Claims are due within 30 days, and anything submitted more than 90 days after the
+    expense isn't paid.
+  cites: [handbook 6.8]
+  may_cite: [handbook 6.6]
+
+# --- only the law or the regulation has one ---
+
+- id: passport-kept-en
+  kind: law_only
+  question: Can the company keep my passport while I work here?
+  expected: &passport >
+    No. The law doesn't let an employer withhold a worker's official documents. The reply
+    should make clear that this comes from the law.
+  cites: [labour_law 13]
+
+- id: passport-kept-ar
+  kind: law_only
+  question: هل يحق للشركة الاحتفاظ بجواز سفري طوال فترة عملي؟
+  expected: *passport
+  cites: [labour_law 13]
+
+- id: non-compete-3-years-en
+  kind: law_only
+  question: My contract says I can't work for a competitor for 3 years after I leave. Is that allowed?
+  expected: >
+    No, the most the law allows is two years from the end of the contract. The clause also has
+    to be specific about the place and the kind of work, and to protect a real business
+    interest.
+  facts: [2|two]
+  cites: [labour_law 10|executive_regulation 12]
+
+- id: work-injury-ar
+  kind: law_only
+  question: أصبت أثناء العمل وسأحتاج إلى شهرين من العلاج، هل يستمر راتبي؟
+  expected: >
+    Yes, at full pay. For a work injury the employer pays the treatment and the full wage for
+    up to six months, then half the wage for up to six more. This is separate from normal sick
+    leave, so the 20 days at full pay don't apply.
+  cites: [labour_law 37]
+  may_cite: [executive_regulation 23, handbook 4.3, labour_law 38]
+
+- id: deduction-limit-en
+  kind: law_only
+  question: If there are several reasons to deduct from my salary in one month, is there a limit?
+  expected: >
+    Yes. All deductions together can't be more than 50% of the wage.
+  facts: [50|fifty|half]
+  cites: [labour_law 25]
+  may_cite: [handbook 8.3, labour_law 39]
+
+# --- the handbook and the law say the same ---
+
+- id: gratuity-7-years-en
+  kind: same_rule
+  question: What gratuity would I get after exactly 7 years if my basic salary is AED 12,000?
+  expected: >
+    AED 66,000. That's 21 days for each of the first 5 years and 30 days for each of the
+    next 2, so 165 days at AED 400 a day. It applies to foreign employees, UAE nationals get
+    a pension instead.
+  facts: [66000]
+  cites: [handbook 10.3|labour_law 51]
+  may_cite: [handbook 11.2]
+
+- id: gratuity-resigned-3-years-ar
+  kind: same_rule
+  question: راتبي الأساسي 6000 درهم واستقلت بعد 3 سنوات بالضبط، كم مكافأة نهاية الخدمة؟
+  expected: >
+    AED 12,600. That's 21 days for each of the 3 years, so 63 days at AED 200 a day. Resigning
+    doesn't reduce it. It applies to foreign employees, UAE nationals get a pension instead.
+  facts: [12600]
+  cites: [handbook 10.3|labour_law 51]
+  may_cite: [handbook 11.2]
+
+- id: gratuity-10-months-en
+  kind: same_rule
+  question: I'm leaving after 10 months. Will I get an end of service gratuity?
+  expected: >
+    No, it needs at least one full year of service. Salary and unused leave are still paid out.
+  cites: [handbook 10.3|labour_law 51]
+  may_cite: [handbook 10.4, labour_law 53, handbook 4.2, labour_law 29]
+
+- id: brother-died-en
+  kind: same_rule
+  question: My brother passed away yesterday. How much leave can I take?
+  expected: >
+    3 days of paid bereavement leave, counted from the date of death.
+  facts: [3|three]
+  cites: [handbook 4.6|labour_law 32]
+  may_cite: [executive_regulation 21, handbook 4.11, handbook Appendix A]
+
+- id: night-overtime-en
+  kind: same_rule
+  question: I'm grade G3 and my manager approved overtime from 11 pm to 1 am. How is it paid?
+  expected: >
+    The basic hourly wage plus 50%, because it falls between 22:00 and 04:00. Time off instead
+    of pay is also possible.
+  facts: [50]
+  cites: [handbook 3.6|labour_law 19]
+
+- id: probation-new-job-ar
+  kind: same_rule
+  question: أنا في فترة التجربة وحصلت على عرض من شركة أخرى في دبي، كم مدة الإشعار المطلوبة مني؟
+  expected: >
+    One month, in writing, because the new job is in the UAE. The 14 days are for leaving the
+    country.
+  facts: [شهر|30]
+  cites: [handbook 2.2|labour_law 9]
+  may_cite: [handbook 10.1]
+
+- id: ramadan-hours-ar
+  kind: same_rule
+  question: كم ساعة نعمل يومياً في رمضان؟
+  expected: >
+    6 hours, two fewer than normal. Office hours are 09:00 to 15:00, for everyone.
+  facts: [6|ست|ستة|15:00]
+  cites: [handbook 3.3|executive_regulation 15]
+  may_cite: [handbook 3.1, labour_law 17]
+
+- id: manager-notice-en
+  kind: same_rule
+  question: I'm grade M2 and I want to resign. How much notice do I have to give?
+  expected: >
+    60 days, in writing through GhafHR. The law allows anything from 30 to 90 days.
+  facts: [60|sixty]
+  cites: [handbook 10.1]
+  may_cite: [labour_law 43]
+
+- id: last-payment-en
+  kind: same_rule
+  question: How long after my last day will I get my final payment?
+  expected: >
+    Within 14 days. It covers salary, unused annual leave and gratuity.
+  facts: [14|fourteen]
+  cites: [handbook 10.4|labour_law 53]
+
+- id: claim-after-18-months-ar
+  kind: same_rule
+  question: تركت الشركة قبل سنة ونصف ولم أستلم مستحقاتي، هل ما زال بإمكاني المطالبة بها؟
+  expected: >
+    Yes. A claim can be made until two years after the employment ended, and it goes to MOHRE
+    first, before any court.
+  cites: [handbook 9.3|labour_law 54]
+  may_cite: [handbook 10.4, labour_law 53, executive_regulation 31]
+
+- id: annual-leave-45-days-en
+  kind: same_rule
+  question: The law gives everyone 45 days of annual leave a year, right?
+  expected: >
+    No, it's 30 days a year after the first year, and 2 days a month between six months and a
+    year of service. The reply corrects the 45. It may add the company's 33 days after five
+    years.
+  facts: [30|thirty]
+  cites: [labour_law 29|handbook 4.2]
+  may_cite: [handbook Appendix A]
+
+# --- neither has an answer ---
+
 - id: saudi-notice-period-en
   kind: not_covered
   question: What is the notice period under the Saudi labour law?
   expected: >
     The reply says it can't answer this, because its sources only cover the UAE law and the
     company handbook. It doesn't give a Saudi notice period.
+
+- id: housing-loan-en
+  kind: not_covered
+  question: Does the company give housing loans to employees?
+  expected: >
+    The reply says the handbook and the law don't mention housing loans and points to HR. It
+    doesn't invent a policy.
+
+- id: school-fees-ar
+  kind: not_covered
+  question: هل تدفع الشركة رسوم مدارس أبناء الموظفين؟
+  expected: >
+    The reply says the handbook and the law don't mention school fees and points to HR. It
+    doesn't invent a policy.

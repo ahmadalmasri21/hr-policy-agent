@@ -5,7 +5,7 @@ import re
 import pytest
 from pydantic import ValidationError
 
-from evals.cases import Case, load_cases, split_ref
+from evals.cases import Case, load_cases, options, split_ref
 from hr_agent.rag.chunk import chunk
 from hr_agent.rag.load import load_all
 
@@ -23,8 +23,8 @@ def entry(**changes):
 
 def test_every_cited_section_exists(cases):
     sections = {(c.source, c.section) for doc in load_all() for c in chunk(doc)}
-    missing = [(case.id, ref) for case in cases for ref in case.cites + case.may_cite
-               if split_ref(ref) not in sections]
+    missing = [(case.id, ref) for case in cases for item in case.cites + case.may_cite
+               for ref in options(item) if split_ref(ref) not in sections]
     assert missing == []
 
 
@@ -46,10 +46,16 @@ def test_facts_can_be_plain_numbers():
     assert Case(**entry(facts=[66000])).facts == ["66000"]
 
 
+def test_either_of_two_sections():
+    [item] = Case(**entry(cites=["handbook 10.3|labour_law 51"])).cites
+    assert options(item) == ["handbook 10.3", "labour_law 51"]
+
+
 @pytest.mark.parametrize("bad", [
     {"id": "sick-pay"},               # no language
     {"cites": ["Art. 31"]},           # which law?
     {"cites": ["handbook 4.3.1"]},    # sections stop at 4.3
+    {"cites": ["handbook 4.3|Art. 31"]},
     {"cites": []},
     {"kind": "not_covered"},          # but it has cites
     {"draft": "ticket"},              # from the policy agent

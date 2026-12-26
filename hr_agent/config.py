@@ -31,9 +31,11 @@ class Settings(BaseSettings):
     llm_refusal_fallback: bool = True
 
     # Database. Questions are answered as ghaf_agent_ro (read-only). ghaf_actions is
-    # only used to save a request or ticket the employee has confirmed.
+    # only used to save a request or ticket the employee has confirmed. database_url is
+    # the owner, for loading the documents, and no agent uses it.
     agent_database_url: str = "postgresql://ghaf_agent_ro@localhost:5432/ghaf_hr"
     actions_database_url: str = "postgresql://ghaf_actions@localhost:5432/ghaf_hr"
+    database_url: str = "postgresql://ghaf_admin@localhost:5432/ghaf_hr"
 
     # Embeddings run on this machine. Changing the model means a new vector size in
     # db/documents.sql and running the ingest again.

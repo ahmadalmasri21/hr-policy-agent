@@ -68,6 +68,11 @@ def test_exact_word_lifts_a_close_match(table):
     assert hits[0].score == pytest.approx(0.6)   # 0.4 + the full keyword weight
 
 
+def test_keywords_can_be_left_out(table):
+    table(row("6.5", 0.45), row("6.6", 0.40, "Salik tolls are reimbursed."))
+    assert sections(retrieve.search("Salik", weight=0)) == ["6.5", "6.6"]
+
+
 def test_rare_word_counts_more_than_a_common_one(table):
     table(row("1.1", 0.4, "The company pays."), row("1.2", 0.4, "The company decides."),
           row("1.3", 0.4, "Salik."))

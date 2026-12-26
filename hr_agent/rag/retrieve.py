@@ -59,7 +59,8 @@ GROUP BY source, language, section, title
 """
 
 
-def search(question: str, source: PolicySource | None = None, limit: int = 5) -> list[SearchHit]:
+def search(question: str, source: PolicySource | None = None, limit: int = 5,
+           weight: float = KEYWORD_WEIGHT) -> list[SearchHit]:
     """Whole sections, best first, in the language of the question."""
     question = normalize(question)
     language: Language = "ar" if re.search(r"[\u0621-\u064a]", question) else "en"
@@ -70,7 +71,7 @@ def search(question: str, source: PolicySource | None = None, limit: int = 5) ->
             "source": source,
             "language": language,
             "config": {"en": "english", "ar": "arabic"}[language],
-            "weight": KEYWORD_WEIGHT,
+            "weight": weight,
             "limit": limit,
         })
         return [SearchHit(**row) for row in cur]

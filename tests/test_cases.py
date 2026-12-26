@@ -1,6 +1,7 @@
 """The questions in evals/questions, and the loader that reads them."""
 
 import re
+from datetime import date
 
 import pytest
 from pydantic import ValidationError
@@ -8,6 +9,8 @@ from pydantic import ValidationError
 from evals.cases import Case, load_cases, options, split_ref
 from hr_agent.rag.chunk import chunk
 from hr_agent.rag.load import load_all
+from hr_agent.tools import actions
+from hr_agent.tools.base import RequestContext
 
 
 @pytest.fixture(scope="module")
@@ -42,6 +45,23 @@ def test_same_question_in_both_languages_expects_the_same(cases):
                 twin.kind, twin.agent, twin.expected, twin.cites), case.id
 
 
+def test_leave_drafts_say_which_leave(cases):
+    leave = [c for c in cases if c.draft and c.draft.kind == "leave_request"]
+    assert leave
+    assert [c.id for c in leave if not (c.draft.leave_type and c.draft.start_date and c.draft.end_date)] == []
+
+
+def test_expected_leave_can_be_booked(cases, db_available, monkeypatch):
+    """The dates aren't a weekend, don't overlap other leave and fit in the balance."""
+    monkeypatch.setattr(actions, "_today", lambda: date(2026, 12, 15))
+    for case in cases:
+        if case.draft and case.draft.kind == "leave_request":
+            drafts = []
+            args = case.draft.model_dump(include={"leave_type", "start_date", "end_date"})
+            result = actions.prepare_tools(drafts)[0].run(RequestContext(case.employee_id), args)
+            assert drafts, f"{case.id}: {result}"
+
+
 def test_facts_can_be_plain_numbers():
     assert Case(**entry(facts=[66000])).facts == ["66000"]
 
@@ -58,7 +78,7 @@ def test_either_of_two_sections():
     {"cites": ["handbook 4.3|Art. 31"]},
     {"cites": []},
     {"kind": "not_covered"},          # but it has cites
-    {"draft": "ticket"},              # from the policy agent
+    {"draft": {"kind": "ticket"}},    # from the policy agent
     {"expectd": "Yes."},
 ])
 def test_rejects(bad):

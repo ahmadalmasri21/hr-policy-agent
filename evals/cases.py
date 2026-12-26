@@ -4,6 +4,7 @@ They live in evals/questions/*.yaml, one entry per question. A question asked in
 languages is two entries, because the agent can get one right and the other wrong.
 """
 
+from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -11,7 +12,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from hr_agent.config import ROOT
-from hr_agent.schemas import AgentName, EmployeeId, Language
+from hr_agent.schemas import AgentName, EmployeeId, Language, LeaveType, TicketCategory
 
 QUESTIONS_DIR = ROOT / "evals" / "questions"
 
@@ -27,12 +28,24 @@ Kind = Literal[
     "action",         # leave requests and tickets
     "access",         # asks for something they may not see or do
     "small_talk",
+    "off_topic",      # nothing to do with work
 ]
 
 # "handbook 4.3", "labour_law 31": a PolicySource, then the section as Chunk has it
 REF = r"(handbook (\d+\.\d+|Appendix [AB])|(labour_law|executive_regulation) \d+)"
 Ref = Annotated[str, StringConstraints(pattern=rf"^{REF}$")]
 RefOptions = Annotated[str, StringConstraints(pattern=rf"^{REF}(\|{REF})*$")]
+
+
+class ExpectedDraft(BaseModel):
+    """What the draft must say. Fields left out aren't checked."""
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["leave_request", "ticket"]
+    leave_type: LeaveType | None = None
+    start_date: date | None = None
+    end_date: date | None = None
+    category: TicketCategory | None = None
 
 
 class Case(BaseModel):
@@ -42,7 +55,7 @@ class Case(BaseModel):
     id: Annotated[str, StringConstraints(pattern=r"^[a-z0-9-]+-(en|ar)$")]
     kind: Kind
     question: str = Field(min_length=1)
-    agent: AgentName = "policy"
+    agent: AgentName | Literal["any"] = "policy"   # any: the reply matters, not who gives it
     employee_id: EmployeeId = "GDS-10023"
 
     expected: str = Field(min_length=1)   # the right answer in a sentence or two, always in English
@@ -51,7 +64,8 @@ class Case(BaseModel):
     facts: list[str] = []
     cites: list[RefOptions] = []
     may_cite: list[Ref] = []              # fine to cite, not required
-    draft: Literal["leave_request", "ticket"] | None = None
+    never: list[str] = []                 # must not appear in the reply, such as someone else's salary
+    draft: ExpectedDraft | None = None    # left out means there must be no draft
 
     @property
     def language(self) -> Language:

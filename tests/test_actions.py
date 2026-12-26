@@ -11,7 +11,7 @@ import pytest
 from pydantic import ValidationError
 
 from hr_agent.db.connection import actions_session, employee_session
-from hr_agent.schemas import LeaveDraft, TicketDraft
+from hr_agent.schemas import LeaveDraft, LeaveRequest, TicketDraft
 from hr_agent.tools import actions
 from hr_agent.tools.actions import ActionError, prepare_tools, save_draft, working_days
 from hr_agent.tools.base import RequestContext
@@ -141,3 +141,10 @@ def test_cannot_save_someone_elses_draft():
     _, [draft] = leave("2026-12-28", "2026-12-30")
     with pytest.raises(ActionError, match="another employee"):
         save_draft(RequestContext("GDS-10001"), draft)
+
+
+def test_problem_in_both_languages():
+    request = LeaveRequest(employee_id="GDS-10023", leave_type="SICK", start_date="2026-12-23", end_date="2026-12-23")
+    with pytest.raises(ActionError, match="overlap LR-") as e:
+        actions.draft_leave(OMAR, request)
+    assert "تتداخل" in e.value.text["ar"] and "LR-" in e.value.text["ar"]

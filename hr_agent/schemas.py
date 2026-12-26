@@ -32,7 +32,8 @@ PolicySource = Literal["labour_law", "executive_regulation", "handbook"]
 
 CertificateType = Literal["sick_leave_certificate", "maternity_leave_certificate", "other"]
 
-AgentName = Literal["hr_data", "policy", "actions", "other"]
+RoutedAgent = Literal["hr_data", "policy", "actions", "other"]
+AgentName = RoutedAgent | Literal["document"]   # an uploaded file goes to document directly, nothing to route
 
 
 class Question(BaseModel):
@@ -61,7 +62,7 @@ class Answer(BaseModel):
 
 
 class Route(BaseModel):
-    agent: AgentName = Field(description="Which specialist should handle the message")
+    agent: RoutedAgent = Field(description="Which specialist should handle the message")
     language: Language = Field(description="Language the employee wrote in")
     reason: str = Field(description="One short sentence, for the logs")
 

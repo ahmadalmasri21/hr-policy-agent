@@ -2,7 +2,8 @@
 
 The model gets the two prepare_* tools. They only read, and put the draft in a list
 the caller owns. save_draft() is not a tool: the app calls it after the employee has
-seen the draft and said yes.
+seen the draft and said yes. draft_leave() is the same check without a model, for the
+document agent.
 """
 
 from datetime import date, timedelta
@@ -59,6 +60,10 @@ RETURNING ticket_id AS reference, status
 class ActionError(ValueError):
     """The request can't go ahead. The message is safe to show to the employee."""
 
+    def __init__(self, en: str, ar: str | None = None):
+        super().__init__(en)
+        self.text = {"en": en, "ar": ar or en}
+
 
 class PrepareLeaveArgs(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -105,20 +110,32 @@ def _check_leave(cur: psycopg.Cursor, req: LeaveRequest) -> tuple[int, dict]:
     cur.execute(OVERLAP_SQL, {"start": req.start_date, "end": req.end_date})
     if other := cur.fetchone():
         raise ActionError(f"These dates overlap {other['request_id']} "
-                          f"({other['start_date']} to {other['end_date']}).")
+                          f"({other['start_date']} to {other['end_date']}).",
+                          f"تتداخل هذه التواريخ مع الطلب {other['request_id']} "
+                          f"(من {other['start_date']} إلى {other['end_date']}).")
 
     if req.leave_type in ("ANNUAL", "SICK"):
         year = req.start_date.year
         if req.end_date.year != year:
-            raise ActionError("Leave that crosses into a new year needs one request per year.")
+            raise ActionError("Leave that crosses into a new year needs one request per year.",
+                              "الإجازة الممتدة بين سنتين تحتاج إلى طلب منفصل لكل سنة.")
         cur.execute(AVAILABLE_SQL, (year, req.leave_type))
         row = cur.fetchone()
         if row is None:
-            raise ActionError(f"There is no {req.leave_type} balance for {year} yet.")
+            raise ActionError(f"There is no {req.leave_type} balance for {year} yet.",
+                              f"لا يوجد رصيد لهذه الإجازة لسنة {year} بعد.")
         if days > row["available"]:
             raise ActionError(f"This needs {days} {req.leave_type} days and "
-                              f"{row['available']} are available in {year}.")
+                              f"{row['available']} are available in {year}.",
+                              f"عدد الأيام المطلوبة {days}، والمتاح في رصيدك لسنة {year} هو {row['available']}.")
     return days, rules
+
+
+def draft_leave(ctx: RequestContext, req: LeaveRequest) -> tuple[LeaveDraft, dict]:
+    """The draft and the leave type's rules, or ActionError."""
+    with employee_session(ctx.employee_id) as cur:
+        days, rules = _check_leave(cur, req)
+    return LeaveDraft(request=req, days=days), rules
 
 
 def _leave_notes(req: LeaveRequest, days: int, rules: dict) -> list[str]:
@@ -141,12 +158,11 @@ def prepare_tools(drafts: list[Draft]) -> list[Tool]:
         drafts.clear()   # a refused request shouldn't leave the previous draft waiting
         req = LeaveRequest(employee_id=ctx.employee_id, **args.model_dump())
         try:
-            with employee_session(ctx.employee_id) as cur:
-                days, rules = _check_leave(cur, req)
+            draft, rules = draft_leave(ctx, req)
         except ActionError as e:
             return {"prepared": False, "problem": str(e)}
-        drafts.append(LeaveDraft(request=req, days=days))
-        return {"prepared": True, "days": days, "notes": _leave_notes(req, days, rules)}
+        drafts.append(draft)
+        return {"prepared": True, "days": draft.days, "notes": _leave_notes(req, draft.days, rules)}
 
     def prepare_ticket(ctx: RequestContext, args: PrepareTicketArgs) -> dict:
         drafts.clear()

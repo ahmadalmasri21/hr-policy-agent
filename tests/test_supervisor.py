@@ -50,3 +50,8 @@ def test_unknown_agent_is_an_error():
 def test_refusal_stops_before_any_agent():
     with pytest.raises(LLMError):
         handle("hi", reply(stop="refusal"))
+
+
+def test_cannot_route_to_the_document_agent():
+    with pytest.raises(LLMError, match="didn't match Route"):
+        handle("here is my certificate", routed("document"))

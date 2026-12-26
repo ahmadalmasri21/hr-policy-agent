@@ -3,6 +3,7 @@
     python -m hr_agent.main --as GDS-10023 "How many annual leave days do I have left?"
     python -m hr_agent.main --as GDS-10023 "كم يوم إجازة سنوية باقي لي؟"
     python -m hr_agent.main --as GDS-10023 "I'd like annual leave from 11 to 13 January 2027"
+    python -m hr_agent.main --as GDS-10023 --pdf certificate.pdf --lang ar
 
 If the reply comes with a draft, it's shown and only saved after a yes.
 """
@@ -10,14 +11,15 @@ If the reply comes with a draft, it's shown and only saved after a yes.
 import argparse
 import logging
 import sys
+from pathlib import Path
 
 import psycopg
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 
-from hr_agent.agents import supervisor
+from hr_agent.agents import document, supervisor
 from hr_agent.config import get_settings
 from hr_agent.llm import LLM, LLMError
-from hr_agent.schemas import Answer, Draft, Language, LeaveDraft, Question, Receipt, Reply
+from hr_agent.schemas import Answer, Draft, EmployeeId, Language, LeaveDraft, Question, Receipt, Reply
 from hr_agent.tools.actions import ActionError, save_draft
 from hr_agent.tools.base import RequestContext
 
@@ -32,12 +34,14 @@ TEXT = {
     "en": {
         "leave_request": "Leave request", "ticket": "HR ticket",
         "type": "Type", "from": "From", "to": "To", "days": "Days", "reason": "Reason",
+        "certificate": "Certificate",
         "category": "Category", "priority": "Priority", "subject": "Subject", "description": "Description",
         "confirm": "Submit this? [y/N] ", "saved": "Submitted: {}", "dropped": "Nothing was submitted.",
     },
     "ar": {
         "leave_request": "طلب إجازة", "ticket": "تذكرة موارد بشرية",
         "type": "النوع", "from": "من", "to": "إلى", "days": "الأيام", "reason": "السبب",
+        "certificate": "رقم الشهادة",
         "category": "الفئة", "priority": "الأولوية", "subject": "الموضوع", "description": "التفاصيل",
         "confirm": "هل تريد الإرسال؟ [نعم/لا] ", "saved": "تم الإرسال: {}", "dropped": "لم يتم إرسال أي شيء.",
     },
@@ -47,6 +51,10 @@ YES = {"y", "yes", "نعم"}
 
 def ask(question: Question, llm: LLM | None = None) -> Reply:
     return supervisor.handle(question, llm or LLM())
+
+
+def read_certificate(pdf: bytes, employee_id: str, language: Language, llm: LLM | None = None) -> Reply:
+    return document.run(pdf, employee_id, language, llm or LLM())
 
 
 def print_answer(answer: Answer) -> None:
@@ -68,7 +76,7 @@ def print_draft(draft: Draft, language: Language) -> None:
     req = draft.request
     if isinstance(draft, LeaveDraft):
         fields = {"type": req.leave_type, "from": req.start_date, "to": req.end_date,
-                  "days": f"{draft.days:g}", "reason": req.reason}
+                  "days": f"{draft.days:g}", "reason": req.reason, "certificate": req.document_ref}
     else:
         fields = {"category": req.category, "priority": req.priority,
                   "subject": req.subject, "description": req.description}
@@ -96,7 +104,9 @@ def confirm_and_save(ctx: RequestContext, draft: Draft, language: Language) -> R
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Ask the Ghaf HR assistant a question.")
-    ap.add_argument("question", help="the question, in English or Arabic")
+    ap.add_argument("question", nargs="?", help="the question, in English or Arabic")
+    ap.add_argument("--pdf", type=Path, help="a medical certificate to request leave with, instead of a question")
+    ap.add_argument("--lang", choices=["en", "ar"], default="en", help="language of the reply to --pdf")
     ap.add_argument("--as", dest="employee_id", help="employee id, e.g. GDS-10023 (or DEFAULT_EMPLOYEE_ID in .env)")
     ap.add_argument("--json", action="store_true", help="print the raw Reply as JSON, never saves a draft")
     ap.add_argument("-v", "--verbose", action="count", default=0, help="-v shows routing and tool calls, -vv everything")
@@ -113,13 +123,22 @@ def main(argv: list[str] | None = None) -> int:
     if not employee_id:
         ap.error("pass --as GDS-XXXXX or set DEFAULT_EMPLOYEE_ID in .env")
 
-    try:
-        question = Question(text=args.question, employee_id=employee_id)
-    except ValidationError as e:
-        ap.error(e.errors(include_url=False)[0]["msg"])
+    if (args.question is None) == (args.pdf is None):
+        ap.error("pass a question or --pdf, one of the two")
 
     try:
-        reply = ask(question)
+        if args.pdf:
+            TypeAdapter(EmployeeId).validate_python(employee_id)
+            pdf = args.pdf.read_bytes()
+        else:
+            question = Question(text=args.question, employee_id=employee_id)
+    except ValidationError as e:
+        ap.error(e.errors(include_url=False)[0]["msg"])
+    except OSError as e:
+        ap.error(f"can't read {args.pdf}: {e.strerror}")
+
+    try:
+        reply = read_certificate(pdf, employee_id, args.lang) if args.pdf else ask(question)
     except LLMError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
@@ -135,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             confirm_and_save(RequestContext(employee_id), reply.draft, language)
         except ActionError as e:
-            print(f"error: {e}", file=sys.stderr)
+            print(f"error: {e.text[language]}", file=sys.stderr)
             return 1
         except psycopg.Error as e:
             log.debug("save failed", exc_info=e)

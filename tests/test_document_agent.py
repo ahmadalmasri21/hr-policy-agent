@@ -13,6 +13,7 @@ from hr_agent.agents.document_texts import PROBLEMS, TEXT, UNREADABLE
 from hr_agent.config import ROOT
 from hr_agent.db.connection import employee_session
 from hr_agent.schemas import Certificate, LeaveDraft
+from hr_agent.tools import actions
 from hr_agent.tools.certificates import Problem
 from tests.fakes import final, make_llm
 
@@ -23,12 +24,24 @@ DOCS = {
 }
 UPLOADED_BY = {"SL-006": "GDS-10058", "SL-007": "GDS-10023"}
 
-needs_db = pytest.mark.usefixtures("db_available")
+needs_db = pytest.mark.usefixtures("db_available", "no_overlap")
 
 
 @pytest.fixture(autouse=True)
 def fixed_today(monkeypatch):
     monkeypatch.setattr(document, "_today", lambda: date(2026, 3, 6))
+
+
+@pytest.fixture
+def no_overlap(monkeypatch):
+    """A sample that was really submitted from the command line shouldn't fail these tests."""
+    monkeypatch.setattr(actions, "OVERLAP_SQL", "SELECT 1 WHERE %(start)s::date > %(end)s::date")
+
+
+def saved_requests():
+    with employee_session("GDS-10023") as cur:
+        cur.execute("SELECT count(*) AS n FROM leave_requests")
+        return cur.fetchone()["n"]
 
 
 def upload(doc_id="SL-001", language="en", employee_id=None, **changes):
@@ -63,6 +76,7 @@ def test_samples(doc_id, language):
 
 @needs_db
 def test_draft_is_filled_from_the_certificate_and_not_saved():
+    before = saved_requests()
     reply, _ = upload()
     assert isinstance(reply.draft, LeaveDraft) and reply.draft.days == 3
     request = reply.draft.request
@@ -70,9 +84,7 @@ def test_draft_is_filled_from_the_certificate_and_not_saved():
     assert (request.start_date, request.end_date) == (date(2026, 3, 2), date(2026, 3, 4))
     assert request.document_ref == "AWM-2026-031877"
     assert request.reason is None
-    with employee_session("GDS-10023") as cur:
-        cur.execute("SELECT count(*) AS n FROM leave_requests WHERE document_ref = 'AWM-2026-031877'")
-        assert cur.fetchone()["n"] == 0
+    assert saved_requests() == before
 
 
 @needs_db

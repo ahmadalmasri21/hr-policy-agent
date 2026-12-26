@@ -1,4 +1,4 @@
-"""The confirmation step in the CLI. The agents and the save itself are replaced."""
+"""The CLI: confirming a draft, and choosing between a question and a PDF. Agents and save are replaced."""
 
 import pytest
 
@@ -73,3 +73,47 @@ def test_refused_at_save_time(monkeypatch, capsys):
     monkeypatch.setattr(cli, "save_draft", save)
     assert run(monkeypatch, "yes") == 1
     assert "overlap" in capsys.readouterr().err
+
+
+def test_refused_at_save_time_in_arabic(monkeypatch, capsys):
+    def save(ctx, draft):
+        raise ActionError("These dates overlap LR-2027-00399.", "تتداخل هذه التواريخ مع الطلب LR-2027-00399.")
+    monkeypatch.setattr(cli, "save_draft", save)
+    assert run(monkeypatch, "نعم", language="ar") == 1
+    assert "تتداخل" in capsys.readouterr().err
+
+
+@pytest.fixture
+def uploads(monkeypatch):
+    calls = []
+
+    def read(pdf, employee_id, language):
+        calls.append((pdf, employee_id, language))
+        request = DRAFT.request.model_copy(update={"document_ref": "AWM-2026-031877"})
+        return Reply(agent="document", answer=Answer(answer="ok", language=language),
+                     draft=DRAFT.model_copy(update={"request": request}))
+    monkeypatch.setattr(cli, "read_certificate", read)
+    monkeypatch.setattr("builtins.input", lambda prompt: "yes")
+    return calls
+
+
+def test_pdf_is_read_shown_and_saved(uploads, saved, capsys, tmp_path):
+    path = tmp_path / "certificate.pdf"
+    path.write_bytes(b"%PDF")
+    assert cli.main(["--as", "GDS-10023", "--pdf", str(path), "--lang", "ar"]) == 0
+    assert uploads == [(b"%PDF", "GDS-10023", "ar")]
+    assert "رقم الشهادة: AWM-2026-031877" in capsys.readouterr().out
+    assert saved[0][1].request.document_ref == "AWM-2026-031877"
+
+
+@pytest.mark.parametrize("args, message", [
+    ([], "one of the two"),
+    (["--pdf", "x.pdf", "a question"], "one of the two"),
+    (["--pdf", "/no/such/file.pdf"], "can't read"),
+    (["--pdf", "x.pdf", "--as", "10023"], "should match pattern"),
+])
+def test_bad_arguments(uploads, capsys, args, message):
+    with pytest.raises(SystemExit):
+        cli.main(["--as", "GDS-10023", *args])
+    assert message in capsys.readouterr().err
+    assert uploads == []

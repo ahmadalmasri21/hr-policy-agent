@@ -1,5 +1,7 @@
 """The tool loop in llm.py, with a fake client instead of the real API."""
 
+import base64
+
 import pytest
 
 from hr_agent.llm import LLMError
@@ -66,3 +68,19 @@ def test_step_limit(fake_tool):
     llm, _ = make_llm(loop)
     with pytest.raises(LLMError, match="No final answer"):
         llm.run(system="s", user_message="q", output=Answer, tools=[fake_tool], ctx=RequestContext("GDS-10023"))
+
+
+def test_pdf_goes_before_the_question():
+    llm, client = make_llm([reply(text(FINAL))])
+    llm.run(system="s", user_message="q", output=Answer, tools=[], ctx=RequestContext("GDS-10023"), pdf=b"%PDF-1.7 test")
+    document, question = client.calls[0]["messages"][0]["content"]
+    assert document["type"] == "document"
+    assert document["source"]["media_type"] == "application/pdf"
+    assert base64.b64decode(document["source"]["data"]) == b"%PDF-1.7 test"
+    assert question == {"type": "text", "text": "q"}
+
+
+def test_without_a_pdf_the_message_is_plain_text():
+    llm, client = make_llm([reply(text(FINAL))])
+    llm.run(system="s", user_message="q", output=Answer, tools=[], ctx=RequestContext("GDS-10023"))
+    assert client.calls[0]["messages"][0]["content"] == "q"

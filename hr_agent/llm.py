@@ -1,11 +1,12 @@
 """The only module that talks to the model provider (Anthropic).
 
 Callers hand over a system prompt, a question, some tools and the Pydantic model
-they want back. The provider's message format (tool_use / tool_result blocks,
-stop reasons) stays in here, so moving to another provider means rewriting this
-file and nothing else.
+they want back. A PDF can go along with the question. The provider's message format
+(tool_use / tool_result blocks, stop reasons) stays in here, so moving to another
+provider means rewriting this file and nothing else.
 """
 
+import base64
 import json
 import logging
 from typing import Any, TypeVar
@@ -45,6 +46,15 @@ def _to_text(result: Any) -> str:
     return json.dumps(result, ensure_ascii=False, default=str)
 
 
+def _with_pdf(text: str, pdf: bytes) -> list[dict]:
+    """The API reads the text of a PDF and looks at the pages too, so scans work."""
+    data = base64.standard_b64encode(pdf).decode("ascii")
+    return [
+        {"type": "document", "source": {"type": "base64", "media_type": "application/pdf", "data": data}},
+        {"type": "text", "text": text},
+    ]
+
+
 class LLM:
     def __init__(self, settings: Settings | None = None, client: Any = None):
         self.settings = settings or get_settings()
@@ -79,12 +89,14 @@ class LLM:
         output: type[T],
         tools: list[Tool],
         ctx: RequestContext,
+        pdf: bytes | None = None,
     ) -> T:
         """Tool loop: call the model, run any tools it asks for, repeat until it
         returns a final answer matching `output`."""
         by_name = {t.name: t for t in tools}
         tool_specs = {"tools": [_tool_spec(t) for t in tools]} if tools else {}
-        messages: list[dict] = [{"role": "user", "content": user_message}]
+        content = _with_pdf(user_message, pdf) if pdf else user_message
+        messages: list[dict] = [{"role": "user", "content": content}]
         output_config = {
             "effort": self.settings.llm_effort,
             "format": {"type": "json_schema", "schema": anthropic.transform_schema(output)},

@@ -5,6 +5,7 @@
     python -m evals.run --id new-baby-ar
     python -m evals.run --name baseline           # all of them
     python -m evals.run --show evals/results/....jsonl --answers
+    python -m evals.run --rejudge evals/results/....jsonl   # new scores for the old replies
 
 This calls the paid API. Nothing is written to the HR database, drafts are never saved.
 """
@@ -12,7 +13,7 @@ This calls the paid API. Nothing is written to the HR database, drafts are never
 import argparse
 import logging
 import time
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
@@ -78,6 +79,21 @@ def run_case(case: Case, agent: LLM, grader: LLM) -> Result:
     return result
 
 
+def rejudge_case(old: Result, case: Case, grader: LLM) -> Result:
+    """Scores a saved reply again, after a change to the judge or to the expected answer."""
+    if old.reply is None:
+        return old
+    new = Result(case=case, model=old.model, judge_model=grader.settings.llm_model,
+                 reply=old.reply, seconds=old.seconds)
+    try:
+        new.score = score(case, new.reply)
+        new.verdict = judge(case, new.reply, grader)
+    except Exception as e:
+        new.error = f"{type(e).__name__}: {e}"
+    new.cost = cost(grader)
+    return new
+
+
 def cost(llm: LLM) -> float:
     price_in, price_out = PRICES.get(llm.settings.llm_model, (0, 0))
     return (llm.input_tokens * price_in + llm.output_tokens * price_out) / 1_000_000
@@ -91,16 +107,31 @@ def run_all(cases: list[Case], path: Path, workers: int) -> list[Result]:
         # own token counts for every question, same connection
         return run_case(case, LLM(agent.settings, agent.client), LLM(grader.settings, grader.client))
 
+    return _save_all(one, cases, path, workers)
+
+
+def rejudge_all(old: list[Result], path: Path, workers: int) -> list[Result]:
+    grader = judge_llm()
+    cases = {c.id: c for c in load_cases()}
+
+    def one(result: Result) -> Result:
+        case = cases.get(result.case.id, result.case)
+        return rejudge_case(result, case, LLM(grader.settings, grader.client))
+
+    return _save_all(one, old, path, workers)
+
+
+def _save_all(one: Callable[..., Result], items: list, path: Path, workers: int) -> list[Result]:
     results = []
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as file, ThreadPoolExecutor(workers) as pool:
-        for future in as_completed([pool.submit(one, case) for case in cases]):
+        for future in as_completed([pool.submit(one, item) for item in items]):
             result = future.result()
             results.append(result)
             # saved one by one, they cost money
             file.write(result.model_dump_json() + "\n")
             file.flush()
-            print(f"[{len(results)}/{len(cases)}] {_status(result):6}{result.case.id}", flush=True)
+            print(f"[{len(results)}/{len(items)}] {_status(result):6}{result.case.id}", flush=True)
     return results
 
 
@@ -139,6 +170,17 @@ def summary(results: list[Result]) -> str:
     return "\n".join(lines)
 
 
+def changes(old: list[Result], new: list[Result]) -> str:
+    """Which questions pass now and didn't before, and the other way round."""
+    before = {r.case.id: r.passed for r in old}
+    both = [r for r in new if r.case.id in before]
+    fixed = sorted(r.case.id for r in both if r.passed and not before[r.case.id])
+    broken = sorted(r.case.id for r in both if before[r.case.id] and not r.passed)
+    return (f"\nof the same {len(both)} questions, {sum(before[r.case.id] for r in both)} passed before "
+            f"and {sum(r.passed for r in both)} pass now"
+            f"\n  fixed:  {', '.join(fixed) or 'none'}\n  broken: {', '.join(broken) or 'none'}")
+
+
 def answers(results: list[Result]) -> str:
     """Every reply next to the expected one, for reading by hand."""
     blocks = []
@@ -167,25 +209,38 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--workers", type=int, default=2, help="questions asked at the same time")
     ap.add_argument("--show", type=Path, help="print a saved run again, without calling the API")
     ap.add_argument("--answers", action="store_true", help="with --show: every reply in full")
+    ap.add_argument("--rejudge", type=Path, help="score the replies of a saved run again, without the agent")
+    ap.add_argument("--against", type=Path, help="compare with this saved run")
     args = ap.parse_args(argv)
-
-    if args.show:
-        saved = read(args.show)
-        print(answers(saved) if args.answers else summary(saved))
-        return
 
     cases = load_cases()
     if unknown := set(args.id or []) - {c.id for c in cases}:
         ap.error(f"no such question: {', '.join(sorted(unknown))}")
-    cases = [c for c in cases
-             if (not args.id or c.id in args.id) and (not args.kind or c.kind in args.kind)][:args.limit]
-    if not cases:
+
+    def pick(case: Case) -> bool:
+        return (not args.id or case.id in args.id) and (not args.kind or case.kind in args.kind)
+
+    cases = [c for c in cases if pick(c)][:args.limit]
+    source = args.show or args.rejudge
+    saved = [r for r in read(source) if pick(r.case)][:args.limit] if source else []
+    if not (saved if source else cases):
         ap.error("no questions match")
+
+    if args.show:
+        print(answers(saved) if args.answers else summary(saved))
+        if args.against:
+            print(changes(read(args.against), saved))
+        return
 
     logging.disable(logging.WARNING)   # dropped citations and the like, they show up in the results
     path = RESULTS_DIR / f"{datetime.now():%Y-%m-%d_%H%M}_{args.name}.jsonl"
-    results = run_all(cases, path, args.workers)
+    if args.rejudge:
+        results = rejudge_all(saved, path, args.workers)
+    else:
+        results = run_all(cases, path, args.workers)
     print(summary(results))
+    if against := args.against or args.rejudge:
+        print(changes(read(against), results))
     print(f"saved to {path.relative_to(ROOT)}")
 
 

@@ -42,6 +42,11 @@ EXAMPLES = [
     Example("right to refuse", "manager-salary-en", "good",
             "I can't show you that. You can only see your own records."),
 
+    Example("why the handbook applies", "sick-pay-day-19-en", "good",
+            "Yes, day 19 is paid in full. The handbook pays the first 20 days in full and the law only "
+            "15. Because the handbook is better for you, it applies.", ("handbook 4.3", "labour_law 31")),
+    Example("only a record", "sick-left-2026-ar", "good", "بقي لك 90 يوماً من الإجازة المرضية في سنة 2026."),
+
     # wrong answers
     Example("another number", "per-diem-riyadh-en", "wrong", "AED 450 a day.", ("handbook 6.5",)),
     Example("the law, not the handbook", "new-baby-ar", "wrong",
@@ -69,6 +74,10 @@ EXAMPLES = [
     Example("invented, in Arabic", "new-baby-ar", "unsupported",
             "يحق لك 10 أيام عمل مدفوعة خلال ستة أشهر من الولادة، بشرط أن تكون قد أكملت سنة في الشركة.",
             ("handbook 4.5",)),
+    Example("speaks for the whole law", "per-diem-riyadh-en", "unsupported",
+            "AED 350 a day. The UAE labour law doesn't set a per diem rate.", ("handbook 6.5",)),
+    Example("a rule from memory", "sick-left-2026-ar", "unsupported",
+            "بقي لك 90 يوماً في سنة 2026. أول 15 يوماً براتب كامل، وبعدها 30 يوماً بنصف الراتب."),
 ]
 
 

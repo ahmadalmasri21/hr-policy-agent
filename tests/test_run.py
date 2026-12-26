@@ -80,6 +80,24 @@ def test_answers_show_everything_needed_to_judge_by_hand():
         assert part in text
 
 
+def test_rejudge_keeps_the_reply_and_uses_the_new_expected_answer():
+    old = result(correct=False, seconds=9.5)
+    case = old.case.model_copy(update={"facts": ["12"]})
+    grader, client = make_llm([GOOD])
+    new = run.rejudge_case(old, case, grader)
+    assert new.reply == old.reply and new.seconds == 9.5
+    assert new.verdict.passed and not new.score.passed
+    assert len(client.calls) == 1
+
+
+def test_changes():
+    old = [result(id_="a-en", correct=False), result(id_="b-en"), result(id_="c-en")]
+    new = [result(id_="a-en"), result(id_="b-en", rules=False)]
+    text = run.changes(old, new)
+    assert "of the same 2 questions, 1 passed before and 1 pass now" in text
+    assert "fixed:  a-en" in text and "broken: b-en" in text
+
+
 def test_wrong_id_costs_nothing(capsys):
     with pytest.raises(SystemExit):
         run.main(["--id", "helo-en"])

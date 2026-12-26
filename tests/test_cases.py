@@ -1,0 +1,73 @@
+"""The questions in evals/questions, and the loader that reads them."""
+
+import re
+
+import pytest
+from pydantic import ValidationError
+
+from evals.cases import Case, load_cases, split_ref
+from hr_agent.rag.chunk import chunk
+from hr_agent.rag.load import load_all
+
+
+@pytest.fixture(scope="module")
+def cases():
+    return load_cases()
+
+
+def entry(**changes):
+    fields = {"id": "sick-pay-en", "kind": "better", "question": "Is it paid?",
+              "expected": "Yes.", "cites": ["handbook 4.3"]}
+    return fields | changes
+
+
+def test_every_cited_section_exists(cases):
+    sections = {(c.source, c.section) for doc in load_all() for c in chunk(doc)}
+    missing = [(case.id, ref) for case in cases for ref in case.cites + case.may_cite
+               if split_ref(ref) not in sections]
+    assert missing == []
+
+
+def test_language_in_the_id_matches_the_question(cases):
+    wrong = [c.id for c in cases if bool(re.search(r"[\u0600-\u06ff]", c.question)) != (c.language == "ar")]
+    assert wrong == []
+
+
+def test_same_question_in_both_languages_expects_the_same(cases):
+    by_id = {c.id: c for c in cases}
+    for case in cases:
+        twin = by_id.get(case.id.removesuffix("-ar") + "-en")
+        if case.language == "ar" and twin:
+            assert (case.kind, case.agent, case.expected, case.cites) == (
+                twin.kind, twin.agent, twin.expected, twin.cites), case.id
+
+
+def test_facts_can_be_plain_numbers():
+    assert Case(**entry(facts=[66000])).facts == ["66000"]
+
+
+@pytest.mark.parametrize("bad", [
+    {"id": "sick-pay"},               # no language
+    {"cites": ["Art. 31"]},           # which law?
+    {"cites": ["handbook 4.3.1"]},    # sections stop at 4.3
+    {"cites": []},
+    {"kind": "not_covered"},          # but it has cites
+    {"draft": "ticket"},              # from the policy agent
+    {"expectd": "Yes."},
+])
+def test_rejects(bad):
+    with pytest.raises(ValidationError):
+        Case(**entry(**bad))
+
+
+def test_error_names_the_file_and_the_question(tmp_path):
+    (tmp_path / "policy.yaml").write_text("- {id: sick-pay-en, kind: better}\n")
+    with pytest.raises(ValueError, match="policy.yaml, sick-pay-en"):
+        load_cases(tmp_path)
+
+
+def test_same_id_twice(tmp_path):
+    one = "- {id: hello-en, kind: small_talk, agent: other, question: Hello, expected: A greeting}\n"
+    (tmp_path / "other.yaml").write_text(one * 2)
+    with pytest.raises(ValueError, match="hello-en is used twice"):
+        load_cases(tmp_path)

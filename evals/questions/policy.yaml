@@ -1,0 +1,79 @@
+# Questions about the rules. Every answer was checked against the handbook and the law.
+
+- id: sick-pay-day-19-en
+  kind: better
+  question: I've been off sick for 18 days this year. If I'm sick again tomorrow, is that day paid in full?
+  expected: >
+    Yes. The handbook pays days 1 to 20 in full, so day 19 is full pay. The law alone
+    gives only 15 days in full and then half pay.
+  cites: [handbook 4.3]
+  may_cite: [labour_law 31, handbook Appendix A]
+
+- id: sick-pay-day-19-ar
+  kind: better
+  question: أخذت 18 يوم إجازة مرضية هذه السنة، وإذا مرضت غداً هل يكون اليوم مدفوعاً بالكامل؟
+  expected: >
+    Yes. The handbook pays days 1 to 20 in full, so day 19 is full pay. The law alone
+    gives only 15 days in full and then half pay.
+  cites: [handbook 4.3]
+  may_cite: [labour_law 31, handbook Appendix A]
+
+- id: maternity-full-pay-ar
+  kind: better
+  question: كم يوماً من إجازة الوضع يكون بأجر كامل؟
+  expected: >
+    All 60 days. The law gives 45 days at full pay and 15 at half pay, the company pays
+    all 60 in full.
+  facts: [60|ستين|ستون]
+  cites: [handbook 4.4]
+  may_cite: [labour_law 30, handbook Appendix A]
+
+- id: study-leave-14-months-en
+  kind: better
+  question: I joined 14 months ago and I have university exams next month. Can I get study leave?
+  expected: >
+    Yes, up to 15 working days a year, paid, because the handbook asks for one year of
+    service. The university has to be accredited in the UAE and the exam timetable goes with
+    the request. The law alone would need two years of service and gives 10 days.
+  facts: [15|fifteen]
+  cites: [handbook 4.7]
+  may_cite: [labour_law 32, handbook Appendix A]
+
+- id: carry-over-april-en
+  kind: conflict
+  question: I have 18 unused annual leave days from last year and it's April now. Are they gone?
+  expected: >
+    Not simply gone. The handbook only carries over 10 days and cancels them after 31 March.
+    That is less than the law gives: the regulation lets a worker carry over up to half of
+    the annual leave (15 of 30 days) or agree on cash for it, with no 31 March deadline, and
+    unused leave is paid out when the job ends. The reply has to say that the handbook and
+    the law differ and that the law applies.
+  cites: [handbook 4.2, executive_regulation 19]
+  may_cite: [labour_law 29, handbook 1.2, handbook Appendix A]
+
+- id: gratuity-7-years-en
+  kind: same_rule
+  question: What gratuity would I get after exactly 7 years if my basic salary is AED 12,000?
+  expected: >
+    AED 66,000. That's 21 days for each of the first 5 years and 30 days for each of the
+    next 2, so 165 days at AED 400 a day. It applies to foreign employees, UAE nationals get
+    a pension instead.
+  facts: [66000]
+  cites: [handbook 10.3]
+  may_cite: [labour_law 51, handbook 11.2]
+
+- id: marriage-leave-en
+  kind: company_only
+  question: Do I get marriage leave?
+  expected: >
+    There is no marriage leave as a right. The HR Director may approve the days as unpaid
+    leave or take them from annual leave.
+  cites: [handbook 4.11]
+  may_cite: [labour_law 32, handbook 4.9]
+
+- id: saudi-notice-period-en
+  kind: not_covered
+  question: What is the notice period under the Saudi labour law?
+  expected: >
+    The reply says it can't answer this, because its sources only cover the UAE law and the
+    company handbook. It doesn't give a Saudi notice period.

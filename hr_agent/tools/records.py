@@ -36,7 +36,8 @@ leave_types(leave_type, name_en, name_ar, paid, counts_weekends, requires_docume
 tickets(ticket_id, employee_id, category, subject, description, priority, status, assigned_to,
   created_at, updated_at, source)
   category: payroll, leave, documents, benefits, visa, other. status: open, in_progress,
-  resolved, closed. subject and description can be in English or Arabic.
+  resolved, closed. subject and description can be in English or Arabic. updated_at is the
+  last change, the day a ticket was closed isn't recorded.
 departments(dept_code, name_en, name_ar, location, head_id)
 directory(employee_id, name_en, name_ar, email, job_title_en, job_title_ar, grade, dept_code,
   dept_name_en, dept_name_ar, manager_id, work_location)
@@ -70,6 +71,8 @@ def query_my_records(ctx: RequestContext, args: QueryRecordsArgs) -> dict:
 
 def _run(ctx: RequestContext, sql: str) -> tuple[list[str], list[tuple]]:
     with employee_session(ctx.employee_id) as cur:
+        # the company's time, otherwise it's whatever the database server is set to
+        cur.execute("SET LOCAL timezone = 'Asia/Dubai'")
         # A named cursor stays on the server, so a query with a million rows only sends the
         # ones that are read. Tuples, because a dict loses one of two columns called name_en.
         with cur.connection.cursor("records", row_factory=tuple_row) as records:

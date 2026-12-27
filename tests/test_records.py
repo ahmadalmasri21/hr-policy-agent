@@ -84,6 +84,11 @@ def test_keeps_two_columns_with_the_same_name():
     assert len(set(result["rows"][0])) == 2
 
 
+def test_times_are_in_dubai_time():
+    [(sent,)] = query("SELECT to_char(submitted_at, 'HH24:MI') FROM leave_requests WHERE status = 'rejected'")["rows"]
+    assert sent == "14:31"
+
+
 def test_the_model_can_read_dates_and_arabic():
     text = _to_text(query("SELECT hire_date, name_ar FROM employees"))
     assert re.search(r'"\d{4}-\d\d-\d\d", "[\u0600-\u06ff ]+"', text)

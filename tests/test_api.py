@@ -1,5 +1,6 @@
 """The endpoints, with a scripted model. Only the health check needs the database."""
 
+from typing import get_args
 from uuid import UUID, uuid4
 
 import psycopg
@@ -12,7 +13,9 @@ from hr_agent.api import auth
 from hr_agent.api.drafts import DraftNotFound
 from hr_agent.config import Settings
 from hr_agent.main import DISCLAIMER
-from hr_agent.schemas import Answer, Citation, Receipt, Reply, TicketDraft, TicketRequest
+from hr_agent.schemas import (
+    Answer, Citation, LeaveType, Receipt, Reply, RoutedAgent, TicketCategory, TicketDraft, TicketPriority, TicketRequest,
+)
 from hr_agent.tools.actions import ActionError
 from tests.fakes import final, make_llm, reply, tool_use
 
@@ -162,3 +165,13 @@ def test_demo_page_only_runs_our_own_scripts(client):
     for path in ("/static/app.js", "/static/style.css"):
         assert path in r.text
         assert client.get(path).status_code == 200
+
+
+@pytest.mark.parametrize("values", [
+    (*get_args(RoutedAgent), "document"), get_args(LeaveType), get_args(TicketCategory), get_args(TicketPriority),
+])
+def test_demo_page_has_a_label_for_every_value(values):
+    page = (api.STATIC / "app.js").read_text(encoding="utf-8")
+    english, arabic = page.split("\n  ar: {")
+    for value in values:
+        assert f" {value}: " in english and f" {value}: " in arabic, value

@@ -14,7 +14,7 @@ html, body { height: 100%; margin: 0; }
 /* Segoe UI and Tahoma both have good Arabic letters */
 body {
   display: grid;
-  grid-template-columns: 320px 1fr;
+  grid-template: 100% / 320px 1fr;
   background: #fff;
   color: var(--ink);
   font: 16px/1.6 "Segoe UI", Tahoma, "Noto Sans Arabic", "DejaVu Sans", sans-serif;
@@ -30,6 +30,7 @@ aside {
   gap: 24px;
   padding: 24px 20px;
   overflow-y: auto;
+  scrollbar-color: #3c725d var(--green);
   background: var(--green);
   color: #fff;
 }
@@ -75,7 +76,7 @@ fieldset { margin: 0; padding: 0; border: 0; }
 }
 
 /* the chat */
-main { display: flex; flex-direction: column; height: 100%; }
+main { display: flex; flex-direction: column; min-height: 0; }
 #chat {
   flex: 1;
   display: flex;
@@ -84,7 +85,7 @@ main { display: flex; flex-direction: column; height: 100%; }
   padding: 28px max(20px, calc(50% - 380px));
   overflow-y: auto;
 }
-.message { max-width: 88%; overflow-wrap: anywhere; }
+.message { flex: none; max-width: 88%; overflow-wrap: anywhere; }
 .message p { margin: 0; white-space: pre-wrap; }
 .mine {
   align-self: end;
@@ -112,6 +113,26 @@ main { display: flex; flex-direction: column; height: 100%; }
 .sources q { display: block; color: var(--quiet); }
 .message .disclaimer { margin-top: 10px; font-size: 14px; color: var(--quiet); }
 
+/* a draft waiting for a yes */
+.draft { margin-top: 14px; padding: 14px 16px; border: 1px solid #b9cdc2; border-radius: 12px; background: #fff; }
+.draft h3 { margin: 0 0 8px; font-size: 16px; }
+.draft dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; }
+.draft dt { color: var(--quiet); }
+.draft dd { margin: 0; white-space: pre-wrap; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.buttons button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid #9fb0a7;
+  border-radius: 10px;
+  background: none;
+}
+.buttons .yes { border-color: var(--green); background: var(--green); color: #fff; font-weight: 600; }
+.buttons button:disabled { opacity: .5; cursor: default; }
+.message .result { margin-top: 12px; font-weight: 600; }
+.message .result:empty { display: none; }
+.result bdi { white-space: nowrap; }
+
 #ask {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -137,12 +158,23 @@ main { display: flex; flex-direction: column; height: 100%; }
   color: #fff;
   font-weight: 600;
 }
-#send:disabled { opacity: .5; cursor: default; }
+#upload {
+  justify-self: start;
+  grid-column: 1 / -1;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: #2b7a57;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#send:disabled, #upload:disabled { opacity: .5; cursor: default; }
 #ask p { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--quiet); }
 
 @media (max-width: 760px) {
   body { display: flex; flex-direction: column; height: auto; min-height: 100%; }
-  main { flex: 1; height: auto; min-height: 70vh; }
+  main { flex: 1; min-height: 70vh; }
   #language { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {

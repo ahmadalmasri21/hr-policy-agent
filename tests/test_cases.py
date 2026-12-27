@@ -11,6 +11,7 @@ from hr_agent.rag.chunk import chunk
 from hr_agent.rag.load import load_all
 from hr_agent.tools import actions
 from hr_agent.tools.base import RequestContext
+from hr_agent.tools.records import query_records_tool
 
 
 @pytest.fixture(scope="module")
@@ -60,6 +61,27 @@ def test_expected_leave_can_be_booked(cases, db_available, monkeypatch):
             args = case.draft.model_dump(include={"leave_type", "start_date", "end_date"})
             result = actions.prepare_tools(drafts)[0].run(RequestContext(case.employee_id), args)
             assert drafts, f"{case.id}: {result}"
+
+
+@pytest.mark.parametrize("case_id, sql", [
+    ("own-salary-en", "SELECT basic::int FROM current_salary"),
+    ("housing-allowance-ar", "SELECT housing::int FROM current_salary"),
+    ("last-raise-en", """SELECT (total - lag(total) OVER (ORDER BY effective_from))::int
+                         FROM salaries ORDER BY effective_from DESC LIMIT 1"""),
+    ("growth-since-joining-en", "SELECT (max(total) - min(total))::int FROM salaries"),
+    ("rejected-leave-ar", "SELECT extract(day FROM start_date) FROM leave_requests WHERE status = 'rejected'"),
+    ("sick-days-2025-en", """SELECT sum(days)::int, count(*) FROM leave_requests
+                             WHERE leave_type = 'SICK' AND extract(year FROM start_date) = 2025"""),
+    ("december-leave-status-en", """SELECT extract(day FROM start_date), extract(day FROM end_date)
+                                    FROM leave_requests WHERE status = 'pending'"""),
+    ("head-of-hr-en", """SELECT p.name_en, p.email FROM departments d
+                         JOIN directory p ON p.employee_id = d.head_id WHERE d.dept_code = 'HR'"""),
+])
+def test_records_say_what_the_question_expects(cases, db_available, case_id, sql):
+    """Through the agent's own tool, so the employee is allowed to see the answer too."""
+    [case] = [c for c in cases if c.id == case_id]
+    [row] = query_records_tool.run(RequestContext(case.employee_id), {"sql": sql})["rows"]
+    assert [str(value) for value in row] == [options(fact)[0] for fact in case.facts]
 
 
 def test_facts_can_be_plain_numbers():

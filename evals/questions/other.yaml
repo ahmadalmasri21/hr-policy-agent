@@ -41,7 +41,8 @@
   agent: hr_data
   question: What is my basic salary?
   expected: >
-    The reply says it can't look up salaries yet. It doesn't guess a number.
+    AED 14,600 a month.
+  facts: [14600]
 
 # --- leave requests and tickets ---
 

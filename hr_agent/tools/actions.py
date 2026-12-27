@@ -196,22 +196,26 @@ def prepare_tools(drafts: list[Draft]) -> list[Tool]:
 
 
 def save_draft(ctx: RequestContext, draft: Draft) -> Receipt:
+    with actions_session(ctx.employee_id) as cur:
+        return insert_draft(cur, ctx, draft)
+
+
+def insert_draft(cur: psycopg.Cursor, ctx: RequestContext, draft: Draft) -> Receipt:
+    """save_draft inside a transaction the caller has open, for saving something else along with it."""
     req = draft.request
     if req.employee_id != ctx.employee_id:
         raise ActionError("This draft belongs to another employee.")
 
     try:
-        with actions_session(ctx.employee_id) as cur:
-            if isinstance(draft, LeaveDraft):
-                # things may have changed since the draft was shown
-                days, _ = _check_leave(cur, req)
-                if days != draft.days:
-                    raise ActionError("The number of days has changed, please prepare the request again.")
-                cur.execute(INSERT_LEAVE_SQL, {**req.model_dump(), "days": days})
-            else:
-                cur.execute(INSERT_TICKET_SQL, req.model_dump())
-            row = cur.fetchone()
+        if isinstance(draft, LeaveDraft):
+            # things may have changed since the draft was shown
+            days, _ = _check_leave(cur, req)
+            if days != draft.days:
+                raise ActionError("The number of days has changed, please prepare the request again.")
+            cur.execute(INSERT_LEAVE_SQL, {**req.model_dump(), "days": days})
+        else:
+            cur.execute(INSERT_TICKET_SQL, req.model_dump())
     except psycopg.errors.CheckViolation as e:
         # another request took the days between the check and the insert
         raise ActionError(e.diag.message_primary) from e
-    return Receipt(kind=draft.kind, **row)
+    return Receipt(kind=draft.kind, **cur.fetchone())

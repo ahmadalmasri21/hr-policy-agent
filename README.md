@@ -21,6 +21,10 @@ home". It was rejected the same day at 15:01.
   [hr_database] leave_requests
 ```
 
+
+https://github.com/user-attachments/assets/c4a6bbd2-6ae9-40ba-8200-6e33136b39df
+
+
 ## How it works
 
 ```mermaid

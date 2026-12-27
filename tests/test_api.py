@@ -153,3 +153,12 @@ def test_model_error_stays_in_the_log(client, caplog):
 def test_health(client, db_available):
     r = client.get("/health", headers={"Authorization": ""})
     assert (r.status_code, r.json()) == (200, {"status": "ok"})
+
+
+def test_demo_page_only_runs_our_own_scripts(client):
+    r = client.get("/", headers={"Authorization": ""})
+    assert r.status_code == 200
+    assert r.headers["Content-Security-Policy"] == "default-src 'self'"
+    for path in ("/static/app.js", "/static/style.css"):
+        assert path in r.text
+        assert client.get(path).status_code == 200

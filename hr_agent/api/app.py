@@ -6,21 +6,24 @@
     POST /certificates              a medical certificate (PDF) to request leave with
     POST /drafts/{draft_id}/confirm the employee's yes to a draft
     GET  /health                    is it up, and can it reach the database
+    GET  /                          the demo page, in static/
 
 It does the same as the CLI. The differences are that the employee comes from the token
-and that the yes arrives in a request of its own. http://localhost:8000/docs has a page
-to try it on.
+and that the yes arrives in a request of its own. http://localhost:8000/docs lists
+everything and lets you try it.
 """
 
 import logging
 from contextlib import asynccontextmanager
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated
 from uuid import UUID
 
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Request, UploadFile
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
 
 from hr_agent.agents import document
@@ -35,6 +38,8 @@ from hr_agent.tools.actions import ActionError
 from hr_agent.tools.base import RequestContext
 
 log = logging.getLogger(__name__)
+
+STATIC = Path(__file__).parent / "static"
 
 
 class Message(BaseModel):
@@ -56,6 +61,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Ghaf HR assistant", lifespan=lifespan)
 app.include_router(demo.router)
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
 @lru_cache
@@ -95,6 +101,12 @@ def confirm_draft(draft_id: UUID, employee: Employee, lang: Language = "en") -> 
         raise HTTPException(409, e.text[lang]) from e
     except drafts.DraftNotFound as e:
         raise HTTPException(404, "There is no such draft") from e
+
+
+@app.get("/", include_in_schema=False)
+def demo_page() -> FileResponse:
+    # the browser only runs our own files, so a script inside an answer couldn't start
+    return FileResponse(STATIC / "index.html", headers={"Content-Security-Policy": "default-src 'self'"})
 
 
 @app.get("/health")

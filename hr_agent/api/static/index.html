@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ghaf HR assistant</title>
+  <link rel="icon" href="/static/icon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <img src="/static/icon.svg" width="44" height="44" alt="">
+      <div>
+        <h1 data-text="title"></h1>
+        <p data-text="company"></p>
+      </div>
+    </div>
+
+    <fieldset>
+      <legend data-text="who"></legend>
+      <div id="employees"></div>
+    </fieldset>
+
+    <section>
+      <h2 data-text="try"></h2>
+      <div id="examples"></div>
+    </section>
+
+    <button id="language" type="button"></button>
+  </aside>
+
+  <main>
+    <div id="chat" role="log" aria-live="polite"></div>
+    <form id="ask">
+      <textarea id="text" rows="1" maxlength="2000" dir="auto" required></textarea>
+      <button id="send" type="submit" data-text="send"></button>
+      <p data-text="note"></p>
+    </form>
+  </main>
+</body>
+</html>

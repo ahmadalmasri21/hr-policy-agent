@@ -1,0 +1,150 @@
+:root {
+  --green: #0f3d2e;
+  --green-soft: #1d5642;
+  --accent: #d9572b;
+  --ink: #14201b;
+  --quiet: #5a6962;
+  --line: #d9e2dd;
+  --bubble: #eef4f0;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; }
+
+/* Segoe UI and Tahoma both have good Arabic letters */
+body {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  background: #fff;
+  color: var(--ink);
+  font: 16px/1.6 "Segoe UI", Tahoma, "Noto Sans Arabic", "DejaVu Sans", sans-serif;
+}
+button, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* the side: who is asking, and what to ask */
+aside {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px 20px;
+  overflow-y: auto;
+  background: var(--green);
+  color: #fff;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand img { flex: none; }
+.brand p { margin: 0; color: #c3d9cd; font-size: 14px; }
+h1 { margin: 0; font-size: 21px; line-height: 1.25; }
+h2, legend { margin: 0 0 8px; padding: 0; font-size: 14px; font-weight: 600; color: #c3d9cd; }
+fieldset { margin: 0; padding: 0; border: 0; }
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.person:hover { background: var(--green-soft); }
+.person:has(:checked) { background: #fff; color: var(--ink); }
+.person input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.person b { display: block; line-height: 1.35; }
+.person span { font-size: 14px; opacity: .8; }
+
+#examples { display: grid; gap: 8px; }
+#examples button {
+  padding: 9px 12px;
+  border: 1px solid #3c725d;
+  border-radius: 10px;
+  background: none;
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: start;
+}
+#examples button:hover { background: var(--green-soft); }
+#language {
+  align-self: start;
+  margin-top: auto;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--green-soft);
+}
+
+/* the chat */
+main { display: flex; flex-direction: column; height: 100%; }
+#chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px max(20px, calc(50% - 380px));
+  overflow-y: auto;
+}
+.message { max-width: 88%; overflow-wrap: anywhere; }
+.message p { margin: 0; white-space: pre-wrap; }
+.mine {
+  align-self: end;
+  padding: 10px 16px;
+  border-radius: 16px;
+  border-end-end-radius: 4px;
+  background: var(--green);
+  color: #fff;
+}
+.theirs {
+  align-self: start;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border-end-start-radius: 4px;
+  background: var(--bubble);
+}
+.agent { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 600; color: #2b7a57; }
+.failed { background: #fdece6; }
+.waiting p::after { content: "…"; animation: blink 1.2s infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+
+.sources { margin: 12px 0 0; padding: 10px 0 0; border-top: 1px solid #cfdcd5; list-style: none; font-size: 15px; }
+.sources li + li { margin-top: 8px; }
+.sources b { color: var(--accent); }
+.sources q { display: block; color: var(--quiet); }
+.message .disclaimer { margin-top: 10px; font-size: 14px; color: var(--quiet); }
+
+#ask {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  padding: 14px max(20px, calc(50% - 380px));
+  border-top: 1px solid var(--line);
+}
+#text {
+  max-height: 160px;
+  padding: 11px 14px;
+  border: 1px solid #9fb0a7;
+  border-radius: 12px;
+  resize: none;
+  field-sizing: content;
+}
+#send {
+  align-self: end;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+#send:disabled { opacity: .5; cursor: default; }
+#ask p { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--quiet); }
+
+@media (max-width: 760px) {
+  body { display: flex; flex-direction: column; height: auto; min-height: 100%; }
+  main { flex: 1; height: auto; min-height: 70vh; }
+  #language { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .waiting p::after { animation: none; }
+}

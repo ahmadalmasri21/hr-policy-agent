@@ -75,19 +75,19 @@ A question costs a few cents.
 ```bash
 cp .env.example .env
 sed -i "s/^API_SECRET=.*/API_SECRET=$(openssl rand -hex 32)/" .env
+sed -i "s/^DEMO_LOGIN=.*/DEMO_LOGIN=true/" .env
 # now put your key in .env, after ANTHROPIC_API_KEY=
 
 docker compose up --build
 ```
 
 The first start downloads a 1.2 GB embedding model and fills the database. When it says
-`Application startup complete`, print a token for one of the employees:
+`Application startup complete`, open http://localhost:8000, pick an employee and ask something.
+There are certificates to upload in `data/raw/samples/pdfs`. `sl_001_en.pdf` belongs to Omar and
+`sl_002_ar.pdf` to Fatima.
 
-```bash
-docker compose exec api python -m hr_agent.api.auth GDS-10023
-```
-
-Then open http://localhost:8000/docs, click Authorize and paste it. Or from the terminal:
+`DEMO_LOGIN` lets anyone who can open the page pick an employee, so it's off by default and only
+meant for your own computer. The API itself wants a token:
 
 ```bash
 TOKEN=$(docker compose exec -T api python -m hr_agent.api.auth GDS-10023)
@@ -95,6 +95,8 @@ TOKEN=$(docker compose exec -T api python -m hr_agent.api.auth GDS-10023)
 curl -s localhost:8000/ask -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" -d '{"text": "كم يوم إجازة سنوية باقي لي؟"}'
 ```
+
+http://localhost:8000/docs lists all the endpoints.
 
 ## Tests
 
@@ -119,7 +121,8 @@ python -m evals.retrieval      # the search alone, free
 
 - No chat history. Every message stands alone.
 - Everyone sees only their own records, managers and HR staff too.
-- There is no login page. A command prints the tokens, and one can't be cancelled before it expires.
+- There is no real login. The demo page or a command hands out the tokens, and one can't be cancelled
+  before it expires.
 - Public holidays inside a leave request count as leave days.
 
 ## Where things are
@@ -130,7 +133,7 @@ hr_agent/
   tools/      what the agents can call
   rag/        loading, chunking, embedding and searching the documents
   db/         schema, roles, SQL guard
-  api/        FastAPI, tokens, drafts
+  api/        FastAPI, tokens, drafts, the demo page
   llm.py      the only file that talks to the model provider
 evals/        questions, scoring, saved runs
 tests/        unit tests

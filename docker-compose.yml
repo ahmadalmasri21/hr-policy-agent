@@ -1,19 +1,64 @@
+# docker compose up --build
+#
+# db starts first, setup fills it and stops, then the API starts. Passwords and keys
+# come from .env.
+
 services:
   db:
     image: pgvector/pgvector:pg16
-    container_name: ghaf-hr-db
     environment:
       POSTGRES_USER: ghaf_admin
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
       POSTGRES_DB: ghaf_hr
     ports:
-      - "5432:5432"
+      # 5433, because a Postgres installed on the computer already has 5432
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ghaf_admin -d ghaf_hr"]
+      # over TCP: the image runs a temporary server without it while it creates the database
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ghaf_admin -d ghaf_hr"]
       interval: 5s
       retries: 10
 
+  setup:
+    build: .
+    image: ghaf-hr-agent
+    command: python -m scripts.setup_db
+    environment:
+      DATABASE_URL: postgresql://ghaf_admin:${POSTGRES_PASSWORD}@db:5432/ghaf_hr
+      AGENT_RO_PASSWORD: ${AGENT_RO_PASSWORD:?set it in .env}
+      HR_RO_PASSWORD: ${HR_RO_PASSWORD:?set it in .env}
+      ACTIONS_PASSWORD: ${ACTIONS_PASSWORD:?set it in .env}
+    volumes:
+      - ${MODEL_CACHE:-models}:/models
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: .
+    image: ghaf-hr-agent
+    environment:
+      # no DATABASE_URL here, the API never needs the admin
+      AGENT_DATABASE_URL: postgresql://ghaf_agent_ro:${AGENT_RO_PASSWORD}@db:5432/ghaf_hr
+      ACTIONS_DATABASE_URL: postgresql://ghaf_actions:${ACTIONS_PASSWORD}@db:5432/ghaf_hr
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?set it in .env}
+      API_SECRET: ${API_SECRET:?set it in .env}
+      LLM_MODEL: ${LLM_MODEL:-claude-opus-5-5}
+      LLM_EFFORT: ${LLM_EFFORT:-medium}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ${MODEL_CACHE:-models}:/models
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      start_period: 60s
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
 volumes:
   pgdata:
+  models:

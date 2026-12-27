@@ -1,0 +1,14 @@
+# only what the Dockerfile copies
+*
+!requirements.txt
+!requirements-db.txt
+!hr_agent
+!scripts
+!data
+
+**/__pycache__
+data/processed
+data/raw/samples/pdfs
+data/raw/samples/ground_truth.json
+# the answers to the evals
+data/raw/handbook/policy_vs_law_notes.md

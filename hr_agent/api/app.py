@@ -24,7 +24,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
 
 from hr_agent.agents import document
-from hr_agent.api import drafts
+from hr_agent.api import demo, drafts
 from hr_agent.api.auth import current_employee
 from hr_agent.db.connection import documents_session
 from hr_agent.llm import LLM, LLMError
@@ -55,6 +55,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Ghaf HR assistant", lifespan=lifespan)
+app.include_router(demo.router)
 
 
 @lru_cache

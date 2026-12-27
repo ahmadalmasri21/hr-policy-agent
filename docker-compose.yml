@@ -45,6 +45,7 @@ services:
       ACTIONS_DATABASE_URL: postgresql://ghaf_actions:${ACTIONS_PASSWORD}@db:5432/ghaf_hr
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?set it in .env}
       API_SECRET: ${API_SECRET:?set it in .env}
+      DEMO_LOGIN: ${DEMO_LOGIN:-false}
       LLM_MODEL: ${LLM_MODEL:-claude-opus-5-5}
       LLM_EFFORT: ${LLM_EFFORT:-medium}
     ports:

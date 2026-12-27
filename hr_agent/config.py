@@ -46,6 +46,7 @@ class Settings(BaseSettings):
 
     # Signs the API's tokens. The CLI doesn't need it.
     api_secret: SecretStr | None = None
+    demo_login: bool = False   # lets anyone pick an employee, see api/demo.py
 
     # Used by the CLI when --as isn't given. The API takes it from the token.
     default_employee_id: str | None = None

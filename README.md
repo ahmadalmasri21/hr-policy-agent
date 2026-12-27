@@ -51,15 +51,18 @@ parser stops a query from changing that ID.
 
 ## Results
 
-`claude-opus-5-5`, December 2026. How they were measured, and what they don't show, is in the
-linked pages.
+`claude-opus-5-5`, December 2026. The questions are in `evals/questions`, the saved runs with every
+reply in `evals/results`.
 
 | | Result |
 |---|---|
-| [Policy, records and requests](docs/week4.md), 65 questions in two languages | 65 right answers, 59 also fully supported by their sources |
-| [Text-to-SQL](docs/text_to_sql.md), 16 questions, 4 of them after other people's data | 16 right |
-| [Certificates](docs/document_agent.md), 9 PDFs, 5 of them with mistakes | 9 right decisions |
-| [Search](docs/week3.md), 72 searches | right section first in 68 |
+| Policy, records and requests, 65 questions in two languages | 65 right answers, 59 also fully supported by their sources |
+| Text-to-SQL, 16 questions, 4 of them after other people's data | 16 right |
+| Certificates, 9 PDFs, 5 of them with mistakes | 9 right decisions |
+| Search, 72 searches | right section first in 68 |
+
+A question passes only if fixed rules (numbers, citations, the right agent) and a second model that
+compares the reply with the expected answer both accept it.
 
 The test sets are small and written by the same person as the agent. The fixes for the 65
 questions were tested on those same questions.
@@ -105,7 +108,12 @@ sed -i "s/localhost:5432/localhost:5433/" .env
 python -m pytest
 ```
 
-The evals call the real model and cost money, see [docs/week4.md](docs/week4.md).
+The evals call the real model. All 79 questions cost about $4, a few are enough to try it:
+
+```bash
+python -m evals.run --limit 5
+python -m evals.retrieval      # the search alone, free
+```
 
 ## Limits
 
@@ -126,7 +134,6 @@ hr_agent/
   llm.py      the only file that talks to the model provider
 evals/        questions, scoring, saved runs
 tests/        unit tests
-docs/         one page per part: design choices, measurements, limits
 ```
 
 Python, FastAPI, Postgres with pgvector, the Anthropic API, EmbeddingGemma, Docker.

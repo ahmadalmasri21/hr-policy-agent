@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field, StringConstraints, model_validator
 
 EmployeeId = Annotated[str, StringConstraints(pattern=r"^GDS-\d{5}$")]
 Language = Literal["en", "ar"]
+MessageText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 
 LeaveType = Literal[
     "ANNUAL", "SICK", "MATERNITY", "PARENTAL",
@@ -37,7 +38,7 @@ AgentName = RoutedAgent | Literal["document"]   # an uploaded file goes to docum
 
 
 class Question(BaseModel):
-    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+    text: MessageText
     employee_id: EmployeeId
 
 

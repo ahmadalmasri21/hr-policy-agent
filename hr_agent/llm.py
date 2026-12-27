@@ -70,12 +70,16 @@ class LLM:
         if s.llm_refusal_fallback:
             # if the model declines (safety classifier), the API retries on a fallback model
             extra = {"betas": [FALLBACK_BETA], "fallbacks": "default"}
-        response = self.client.beta.messages.create(
-            model=s.llm_model,
-            max_tokens=s.llm_max_tokens,
-            **extra,
-            **kwargs,
-        )
+        try:
+            response = self.client.beta.messages.create(
+                model=s.llm_model,
+                max_tokens=s.llm_max_tokens,
+                **extra,
+                **kwargs,
+            )
+        except anthropic.AnthropicError as e:
+            # no credit left, too many requests, no connection, ...
+            raise LLMError(f"The model provider returned an error: {e}") from e
         if response.usage:
             self.input_tokens += response.usage.input_tokens
             self.output_tokens += response.usage.output_tokens

@@ -2,6 +2,7 @@
 
 import base64
 
+import anthropic
 import pytest
 
 from hr_agent.llm import LLMError
@@ -84,3 +85,13 @@ def test_without_a_pdf_the_message_is_plain_text():
     llm, client = make_llm([reply(text(FINAL))])
     llm.run(system="s", user_message="q", output=Answer, tools=[], ctx=RequestContext("GDS-10023"))
     assert client.calls[0]["messages"][0]["content"] == "q"
+
+
+def test_provider_errors_become_ours():
+    llm, client = make_llm([])
+
+    def fail(**kwargs):
+        raise anthropic.AnthropicError("credit balance is too low")
+    client.beta.messages.create = fail
+    with pytest.raises(LLMError, match="credit balance"):
+        llm.run(system="s", user_message="q", output=Answer, tools=[], ctx=RequestContext("GDS-10023"))

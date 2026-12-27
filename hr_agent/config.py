@@ -44,7 +44,10 @@ class Settings(BaseSettings):
     embedding_dim: int = 768
     model_cache_dir: Path = Path.home() / ".cache" / "fastembed"
 
-    # Used by the CLI when --as isn't given. In the real app this comes from login.
+    # Signs the API's tokens. The CLI doesn't need it.
+    api_secret: SecretStr | None = None
+
+    # Used by the CLI when --as isn't given. The API takes it from the token.
     default_employee_id: str | None = None
 
 

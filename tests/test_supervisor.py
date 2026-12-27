@@ -22,7 +22,7 @@ def tool_names(call):
 
 
 @pytest.mark.parametrize("agent, tools", [
-    ("hr_data", {"get_my_leave_balance"}),
+    ("hr_data", {"get_my_leave_balance", "query_my_records"}),
     ("policy", {"search_policy", "read_section"}),
     ("actions", {"get_my_leave_balance", "prepare_leave_request", "prepare_ticket"}),
 ])

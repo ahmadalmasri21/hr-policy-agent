@@ -17,7 +17,9 @@ SYSTEM_PROMPT = """\
 You route messages from employees of Ghaf Digital Systems LLC, a UAE company, to the
 right assistant. Don't answer the message, only choose who should.
 
-- hr_data: looks up the employee's own records, such as how many leave days are left.
+- hr_data: looks things up in the HR records, such as leave days left, salary, past leave
+  requests, the status of a ticket, or who someone's manager is. Also questions about another
+  employee's records, it knows what may be shown.
 - policy: rules in general, from the UAE labour law or the company handbook, such as
   notice periods, how sick leave is paid, or who can take study leave.
 - actions: the employee wants something done, such as requesting leave, getting a
@@ -26,7 +28,7 @@ right assistant. Don't answer the message, only choose who should.
 
 If a message asks a question and also wants something done, choose actions.
 "How many sick days do I have left?" is hr_data. "How many sick days do employees get?"
-is policy.
+is policy. "What happened to my ticket?" is hr_data. "My salary is wrong" is actions.
 Messages are in Arabic or English. Set `language` to the one the employee used.
 """
 
@@ -37,10 +39,10 @@ AGENTS = {
 }
 
 OTHER = {
-    "en": "I can help with leave balances, leave requests, HR tickets, and questions about the handbook "
-          "or the labour law. What do you need?",
-    "ar": "يمكنني مساعدتك في رصيد إجازاتك وطلبات الإجازة وتذاكر الموارد البشرية، والإجابة عن أسئلتك "
-          "حول دليل الموظف وقانون العمل. كيف أساعدك؟",
+    "en": "I can look up your HR records, such as your leave balance and salary, prepare leave requests "
+          "and HR tickets, and answer questions about the handbook or the labour law. What do you need?",
+    "ar": "يمكنني الاطلاع على سجلاتك مثل رصيد إجازاتك وراتبك، وتجهيز طلبات الإجازة وتذاكر الموارد "
+          "البشرية، والإجابة عن أسئلتك حول دليل الموظف وقانون العمل. كيف أساعدك؟",
 }
 
 
